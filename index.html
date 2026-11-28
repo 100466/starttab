@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>跨平台智慧完全體主控台</title>
+    <script>
+        // 優先連線分流：當從本機擴充功能 (chrome-extension://) 或本機檔案 (file://) 開啟且有網路時，直接跳轉至 GitHub
+        const githubURL = "https://100466.github.io/starttab/";
+        if (navigator.onLine && !window.location.protocol.startsWith('http')) {
+            window.location.replace(githubURL);
+        }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -21,13 +28,27 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
             margin: 0; padding: 20px;
-            background-color: #121212; /* 永遠顯示純暗黑背景 */
+            background-color: #121212;
             color: var(--white); text-align: center;
         }
 
         .clock-container { margin: 30px 0; }
         #digital-clock { font-size: 72px; font-weight: 200; margin: 0; letter-spacing: 3px; text-shadow: 0 0 20px rgba(0, 210, 255, 0.5); }
         #date-display { font-size: 20px; opacity: 0.8; margin-top: 5px; }
+
+        /* 離線狀態提示橫幅 */
+        #offline-banner {
+            display: none;
+            max-width: 650px;
+            margin: 0 auto 20px;
+            padding: 10px 20px;
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid #ff4757;
+            border-radius: 12px;
+            color: #ff6b81;
+            font-size: 14px;
+            font-weight: bold;
+        }
 
         /* 萬能智慧搜尋框與 Flow Launcher 選單 */
         .search-container { max-width: 650px; margin: 0 auto 30px; position: relative; }
@@ -37,9 +58,16 @@
             border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50px;
             padding: 5px 10px 5px 20px; transition: 0.3s; z-index: 1001;
         }
+        .search-wrapper.offline {
+            border-color: #ff4757;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.3);
+        }
         .search-wrapper:focus-within { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(0, 210, 255, 0.3); }
+        .search-wrapper.offline:focus-within { border-color: #ff4757; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4); }
+        
         .search-wrapper input { flex-grow: 1; background: none; border: none; color: white; font-size: 16px; outline: none; padding: 10px 0; }
-        .search-wrapper input::placeholder { color: rgba(255,255,255,0.6); }
+        .search-wrapper input::placeholder { color: rgba(255,255,255,0.6); transition: 0.3s; }
+        .search-wrapper.offline input::placeholder { color: #ff6b81; opacity: 0.9; }
         
         .gemini-inline-btn {
             background: linear-gradient(135deg, #4285F4, #34A853); border: none; border-radius: 50%;
@@ -126,6 +154,13 @@
             width: 100%; height: 350px; border-radius: 12px; overflow: hidden;
             border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;
             background: rgba(0,0,0,0.3); position: relative;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .offline-placeholder {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            padding: 20px;
         }
 
         /* 課表樣式 */
@@ -151,6 +186,8 @@
         .calendar-wrapper { width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: white; display: none; }
         .calendar-wrapper.active { display: block; animation: fadeIn 0.3s; }
         .calendar-wrapper iframe { width: 100%; height: 100%; border: none; }
+        .calendar-wrapper.offline-cal { background: rgba(0,0,0,0.3); color: rgba(255,255,255,0.5); align-items: center; justify-content: center; }
+        .calendar-wrapper.offline-cal.active { display: flex; }
 
         /* 科學計算機彈窗樣式 */
         .calc-modal-overlay {
@@ -192,6 +229,10 @@
     <div class="clock-container">
         <div id="digital-clock">00:00:00</div>
         <div id="date-display">正在獲取日期...</div>
+    </div>
+
+    <div id="offline-banner">
+        ⚠️ 目前處於本機離線模式（連線恢復後將自動同步至 GitHub 最新版）
     </div>
 
     <div class="header-nav">
@@ -262,7 +303,7 @@
     </div>
 
     <div class="search-container">
-        <div class="search-wrapper">
+        <div id="search-wrapper" class="search-wrapper">
             <i class="fas fa-search" style="color: var(--accent-blue); margin-right: 15px;"></i>
             <input type="text" id="smart-search" placeholder="輸入名稱、網址關鍵字或 @r 快捷重複上一次選擇" autocomplete="off" onkeydown="handleSearch(event)" onfocus="showSearchDropdown()" oninput="filterSearchDropdown()">
             <button type="button" onclick="execSearchCmd('https://gemini.google.com/', 'googlechrome://gemini.google.com/', 'Gemini AI')" class="gemini-inline-btn" title="啟動 Gemini">
@@ -277,7 +318,7 @@
         <div class="content-card">
             <h3><i class="fas fa-table-list"></i> 氣象與班級課表</h3>
             
-            <div class="radar-wrapper">
+            <div class="radar-wrapper" id="radar-wrapper">
                 <iframe id="radar-iframe" data-src="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" style="width:100%; height:100%; border:none;"></iframe>
             </div>
 
@@ -364,6 +405,32 @@
     <script>
         let allSearchItems = [];
         let preventAutoDropdown = false; 
+
+        // --- 離線狀態偵測與自動恢復跳轉 ---
+        function updateOnlineStatus() {
+            const searchInput = document.getElementById('smart-search');
+            const searchWrapper = document.getElementById('search-wrapper');
+            const offlineBanner = document.getElementById('offline-banner');
+
+            if (!navigator.onLine) {
+                searchInput.placeholder = "⚠️ 離線狀態：僅限搜尋本地歷史紀錄與計算機";
+                searchWrapper.classList.add('offline');
+                offlineBanner.style.display = 'block';
+                document.title = "智慧完全體主控台 (離線模式)";
+            } else {
+                // 若從本機擴充功能打開且網路恢復，立即跳轉至 GitHub 最新版
+                if (!window.location.protocol.startsWith('http')) {
+                    window.location.replace(githubURL);
+                    return;
+                }
+                searchInput.placeholder = "輸入名稱、網址關鍵字或 @r 快捷重複上一次選擇";
+                searchWrapper.classList.remove('offline');
+                offlineBanner.style.display = 'none';
+                document.title = "跨平台智慧完全體主控台";
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
 
         // --- 科學計算機邏輯 ---
         function toggleCalculatorModal() {
@@ -625,6 +692,10 @@
         }
 
         function execSearchCmd(webUrl, iosUrl, title = '', icon = 'fas fa-search', color = 'var(--accent-blue)') {
+            if (!navigator.onLine && !webUrl.startsWith('javascript:')) {
+                alert('⚠️ 目前離線中，無法前往外部網頁！');
+                return;
+            }
             if (title && webUrl && webUrl !== '#') {
                 saveToSearchHistory(title, webUrl, iosUrl, icon, color);
             }
@@ -679,6 +750,12 @@
                     return;
                 }
 
+                if (!navigator.onLine) {
+                    event.preventDefault();
+                    alert("⚠️ 偵測到網路已斷開：目前無法使用 Google 網路搜尋功能！\n請從下拉選單點擊本地歷史紀錄，或使用內建科學計算機。");
+                    return;
+                }
+
                 hideSearchDropdown();
 
                 const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
@@ -698,21 +775,34 @@
         }
 
         window.onload = function() {
+            updateOnlineStatus();
             initSearchDatabase();
 
-            // 延遲 3 秒後載入雷達圖 iframe 與所有日曆 iframe
+            // 延遲 3 秒後載入雷達圖 iframe 與所有日曆 iframe（僅在有網路時載入）
             setTimeout(() => {
-                const radarIframe = document.getElementById('radar-iframe');
-                if (radarIframe && radarIframe.dataset.src) {
-                    radarIframe.src = radarIframe.dataset.src;
-                }
-
-                const calIframes = document.querySelectorAll('.calendar-wrapper iframe');
-                calIframes.forEach(iframe => {
-                    if (iframe.dataset.src) {
-                        iframe.src = iframe.dataset.src;
+                if (navigator.onLine) {
+                    const radarIframe = document.getElementById('radar-iframe');
+                    if (radarIframe && radarIframe.dataset.src) {
+                        radarIframe.src = radarIframe.dataset.src;
                     }
-                });
+
+                    const calIframes = document.querySelectorAll('.calendar-wrapper iframe');
+                    calIframes.forEach(iframe => {
+                        if (iframe.dataset.src) {
+                            iframe.src = iframe.dataset.src;
+                        }
+                    });
+                } else {
+                    const radarWrapper = document.getElementById('radar-wrapper');
+                    if (radarWrapper) {
+                        radarWrapper.innerHTML = '<div class="offline-placeholder"><i class="fas fa-wifi" style="font-size:24px; margin-bottom:10px; display:block;"></i>離線狀態無法載入即時雷達回波圖</div>';
+                    }
+                    const calWrappers = document.querySelectorAll('.calendar-wrapper');
+                    calWrappers.forEach(wrap => {
+                        wrap.classList.add('offline-cal');
+                        wrap.innerHTML = '<div class="offline-placeholder"><i class="far fa-calendar-times" style="font-size:24px; margin-bottom:10px; display:block;"></i>離線狀態無法載入 Google 日曆</div>';
+                    });
+                }
             }, 3000);
         };
 
@@ -726,6 +816,10 @@
         }
 
         function smartRedirect(webUrl, iosUrl) {
+            if (!navigator.onLine) {
+                alert('⚠️ 目前離線中，無法開啟外部網站！');
+                return;
+            }
             const userAgent = navigator.userAgent || navigator.vendor || window.opera;
             const isAppleDevice = /iPad|iPhone|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             if (isAppleDevice) {
