@@ -18,14 +18,16 @@
             --messenger-color: #00B2FF;
         }
 
+        html { scroll-behavior: smooth; }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
             margin: 0; padding: 20px;
-            background-color: #121212; /* 永遠顯示純暗黑背景 */
+            background-color: #121212;
             color: var(--white); text-align: center;
         }
 
-        .clock-container { margin: 30px 0; }
+        .clock-container { margin: 25px 0; }
         #digital-clock { font-size: 72px; font-weight: 200; margin: 0; letter-spacing: 3px; text-shadow: 0 0 20px rgba(0, 210, 255, 0.5); }
         #date-display { font-size: 20px; opacity: 0.8; margin-top: 5px; }
 
@@ -74,7 +76,7 @@
         .search-item-desc { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
 
         /* 導覽選單 */
-        .header-nav { display: flex; gap: 12px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        .header-nav { display: flex; gap: 12px; justify-content: center; margin-bottom: 25px; flex-wrap: wrap; }
         .dropdown { position: relative; padding-bottom: 10px; }
         
         .dropbtn {
@@ -109,73 +111,96 @@
             align-items: center; justify-content: center; font-size: 10px; z-index: 3000;
         }
 
-        /* 儀表板雙欄並排佈局 */
-        .dashboard-grid { display: flex; gap: 20px; max-width: 1450px; margin: 0 auto 25px; flex-wrap: wrap; }
-        .content-card {
-            background: var(--bg-glass); padding: 25px; border-radius: 20px;
-            backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);
-            flex: 1; min-width: 450px; box-sizing: border-box; position: relative; z-index: 1;
+        /* =========================================================
+           無限延伸模組化圖卡網格 (Infinite Extensible Card Grid)
+           ========================================================= */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            grid-auto-flow: dense;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto 30px;
+            align-items: start;
         }
-        
-        @media (max-width: 992px) { .content-card { min-width: 100%; } }
 
-        h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; color: var(--accent-blue); justify-content: center; margin-bottom: 20px; }
+        .content-card {
+            background: var(--bg-glass);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.12);
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .content-card:hover {
+            border-color: rgba(0, 210, 255, 0.35);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .content-card.highlight-flash {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.6);
+        }
+
+        @media (max-width: 500px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; color: var(--accent-blue); justify-content: center; margin-bottom: 18px; font-size: 18px; }
 
         /* 雷達回波圖外框 */
         .radar-wrapper {
             width: 100%; height: 350px; border-radius: 12px; overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
             background: rgba(0,0,0,0.3); position: relative;
         }
 
         /* 課表樣式 */
         .schedule-table {
-            width: 100%; border-collapse: collapse; margin-top: 15px;
+            width: 100%; border-collapse: collapse;
             background: rgba(255,255,255,0.03); border-radius: 12px; overflow: hidden;
             font-size: 14px;
         }
-        .schedule-table th, .schedule-table td { padding: 12px 8px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+        .schedule-table th, .schedule-table td { padding: 11px 6px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
         .schedule-table th { background: rgba(0, 210, 255, 0.3); }
-        .time-label { background: rgba(255,255,255,0.05); font-weight: bold; width: 50px; }
-        .lunch-break td { background: rgba(0, 210, 255, 0.15); font-size: 14px; letter-spacing: 3px; color: var(--accent-blue); font-weight: bold; }
+        .time-label { background: rgba(255,255,255,0.05); font-weight: bold; width: 45px; }
+        .lunch-break td { background: rgba(0, 210, 255, 0.15); font-size: 13px; letter-spacing: 2px; color: var(--accent-blue); font-weight: bold; }
 
         /* 多重日曆分頁切換樣式 */
-        .calendar-tabs { display: flex; justify-content: center; gap: 8px; margin-top: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .calendar-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
         .calendar-tab-btn {
             background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            color: white; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 13px; transition: 0.3s;
+            color: white; padding: 7px 14px; border-radius: 30px; cursor: pointer; font-size: 13px; transition: 0.3s;
         }
         .calendar-tab-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: var(--accent-blue); }
         .calendar-tab-btn.active { background: var(--calendar-green); border-color: var(--calendar-green); box-shadow: 0 0 10px rgba(52, 168, 83, 0.4); }
 
-        .calendar-wrapper { width: 100%; height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: white; display: none; }
+        .calendar-wrapper { width: 100%; height: 480px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: white; display: none; }
         .calendar-wrapper.active { display: block; animation: fadeIn 0.3s; }
         .calendar-wrapper iframe { width: 100%; height: 100%; border: none; }
 
-        /* 科學計算機彈窗樣式 */
-        .calc-modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
-            z-index: 5000; align-items: center; justify-content: center;
+        /* 通用分頁切換標籤 (計時器 / 計算機&換算共用) */
+        .card-mode-tabs { display: flex; gap: 8px; margin-bottom: 15px; background: rgba(0,0,0,0.4); padding: 5px; border-radius: 12px; }
+        .card-mode-btn {
+            flex: 1; background: none; border: none; color: rgba(255,255,255,0.6); padding: 8px;
+            border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s;
         }
-        .calc-modal-overlay.active { display: flex; animation: fadeIn 0.2s ease-in-out; }
-        .calc-container {
-            background: rgba(25, 25, 25, 0.95); border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px; padding: 20px; width: 340px; box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-            position: relative; text-align: left;
-        }
-        .calc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; color: var(--accent-blue); font-weight: bold; font-size: 18px; }
-        .calc-close-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; opacity: 0.7; }
-        .calc-close-btn:hover { opacity: 1; }
+        .card-mode-btn.active { background: var(--accent-blue); color: #000; }
+
+        /* 科學計算機圖卡內部樣式 */
         .calc-display {
-            width: 100%; height: 60px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px; color: #fff; font-size: 22px; text-align: right; padding: 10px 15px; box-sizing: border-box;
+            width: 100%; height: 60px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px; color: #fff; font-size: 24px; text-align: right; padding: 10px 15px; box-sizing: border-box;
             margin-bottom: 15px; overflow-x: auto; font-family: monospace; outline: none;
         }
         .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
         .calc-btn {
             background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
-            color: white; padding: 12px 5px; border-radius: 10px; font-size: 14px; cursor: pointer;
+            color: white; padding: 13px 5px; border-radius: 10px; font-size: 14px; cursor: pointer;
             transition: 0.2s; text-align: center; font-weight: 500;
         }
         .calc-btn:hover { background: rgba(0, 210, 255, 0.25); border-color: var(--accent-blue); }
@@ -183,6 +208,91 @@
         .calc-btn.func { background: rgba(255, 255, 255, 0.12); color: #f39c12; }
         .calc-btn.equals { background: var(--accent-blue); color: #000; font-weight: bold; grid-column: span 2; }
         .calc-btn.clear { background: rgba(255, 71, 87, 0.2); color: #ff4757; }
+
+        /* 單位換算器樣式 */
+        .conv-box { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+        .conv-select, .conv-input {
+            width: 100%; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px; color: white; padding: 10px 12px; font-size: 15px; box-sizing: border-box; outline: none;
+        }
+        .conv-select:focus, .conv-input:focus { border-color: var(--accent-blue); }
+        .conv-select option { background: #1e1e1e; color: white; }
+        .conv-row { display: flex; gap: 8px; align-items: center; }
+        .conv-row .conv-input { flex: 1.4; font-family: monospace; font-size: 18px; }
+        .conv-row .conv-select { flex: 1; }
+        .conv-swap-btn {
+            align-self: center; background: rgba(0, 210, 255, 0.15); border: 1px solid rgba(0, 210, 255, 0.3);
+            color: var(--accent-blue); width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .conv-swap-btn:hover { background: var(--accent-blue); color: #000; transform: rotate(180deg); }
+
+        /* 計時器圖卡內部樣式 */
+        .timer-screen {
+            background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px; padding: 20px 10px; text-align: center; margin-bottom: 15px;
+        }
+        .timer-digits { font-size: 46px; font-weight: 300; font-family: monospace; letter-spacing: 2px; color: #fff; text-shadow: 0 0 15px rgba(0, 210, 255, 0.4); }
+        .timer-ms { font-size: 20px; color: var(--accent-blue); }
+
+        .timer-inputs { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .timer-input-box {
+            width: 60px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px; color: white; font-size: 18px; text-align: center; padding: 6px; outline: none;
+        }
+        .timer-input-box:focus { border-color: var(--accent-blue); }
+
+        .timer-presets { display: flex; gap: 6px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
+        .preset-btn {
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+            color: #ccc; font-size: 12px; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: 0.2s;
+        }
+        .preset-btn:hover { border-color: var(--accent-blue); color: white; background: rgba(0, 210, 255, 0.2); }
+
+        .timer-controls { display: flex; gap: 10px; }
+        .t-ctrl-btn {
+            flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .t-btn-start { background: #34A853; color: white; }
+        .t-btn-start:hover { background: #2d9247; }
+        .t-btn-pause { background: #FBBC04; color: #000; }
+        .t-btn-reset { background: rgba(255, 71, 87, 0.2); color: #ff4757; border: 1px solid rgba(255, 71, 87, 0.3); }
+        .t-btn-reset:hover { background: rgba(255, 71, 87, 0.35); }
+        .t-btn-lap { background: rgba(0, 210, 255, 0.2); color: var(--accent-blue); border: 1px solid rgba(0, 210, 255, 0.3); }
+
+        .lap-list {
+            margin-top: 12px; max-height: 120px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 8px; font-size: 13px; font-family: monospace;
+        }
+        .lap-item { display: flex; justify-content: space-between; padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ddd; }
+        .lap-list::-webkit-scrollbar { width: 4px; }
+        .lap-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        /* 快速便條紙圖卡樣式 */
+        .note-textarea {
+            width: 100%; height: 220px; background: rgba(251, 188, 4, 0.06);
+            border: 1px solid rgba(251, 188, 4, 0.25); border-radius: 12px;
+            color: #fff; font-size: 15px; line-height: 1.6; padding: 14px;
+            box-sizing: border-box; resize: vertical; outline: none; font-family: inherit;
+            transition: 0.2s;
+        }
+        .note-textarea:focus {
+            border-color: var(--keep-yellow);
+            background: rgba(251, 188, 4, 0.1);
+            box-shadow: 0 0 15px rgba(251, 188, 4, 0.15);
+        }
+        .note-textarea::placeholder { color: rgba(255, 255, 255, 0.45); }
+        .note-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.6);
+        }
+        .note-actions { display: flex; gap: 8px; }
+        .note-btn {
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ddd; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.2s;
+        }
+        .note-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: var(--accent-blue); color: white; }
+        .note-btn.danger:hover { background: rgba(255, 71, 87, 0.25); border-color: #ff4757; color: #ff4757; }
         
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
@@ -209,7 +319,9 @@
         <div class="dropdown">
             <button class="dropbtn"><i class="fas fa-cloud"></i> 雲端工具</button>
             <div class="dropdown-content">
-                <button onclick="toggleCalculatorModal()"><i class="fas fa-calculator" style="color: #ff9f43;"></i> 科學計算機</button>
+                <button onclick="scrollToCard('card-note')"><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</button>
+                <button onclick="scrollToCard('card-timer')"><i class="fas fa-stopwatch" style="color: #00d2ff;"></i> 智慧計時器</button>
+                <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f43;"></i> 計算機與單位換算</button>
                 <button onclick="smartRedirect('https://translate.google.com/', 'googletranslate://')"><i class="fas fa-language" style="color: #4285F4;"></i> Google 翻譯</button>
                 <a href="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" target="_self"><i class="fas fa-cloud-rain" style="color: #74b9ff;"></i> 氣象署雷達回波圖</a>
                 <button onclick="smartRedirect('https://keep.google.com/', 'googlekeep://')"><i class="fas fa-lightbulb" style="color: var(--keep-yellow);"></i> Google Keep 筆記/待辦</button>
@@ -273,14 +385,20 @@
         <div id="search-dropdown" class="search-dropdown"></div>
     </div>
 
-    <div class="dashboard-grid">
-        <div class="content-card">
-            <h3><i class="fas fa-table-list"></i> 氣象與班級課表</h3>
-            
+    <!-- 無限延伸圖卡區域 -->
+    <div class="dashboard-grid" id="widget-grid">
+
+        <!-- 圖卡 1：氣象雷達回波圖 -->
+        <div class="content-card" id="card-radar">
+            <h3><i class="fas fa-cloud-rain"></i> 氣象署雷達回波圖</h3>
             <div class="radar-wrapper">
                 <iframe id="radar-iframe" data-src="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" style="width:100%; height:100%; border:none;"></iframe>
             </div>
+        </div>
 
+        <!-- 圖卡 2：班級課表 -->
+        <div class="content-card" id="card-schedule">
+            <h3><i class="fas fa-table-list"></i> 班級課表</h3>
             <table class="schedule-table">
                 <thead>
                     <tr><th class="time-label">節</th><th>週一</th><th>週二</th><th>週三</th><th>週四</th><th>週五</th></tr>
@@ -299,7 +417,8 @@
             </table>
         </div>
 
-        <div class="content-card">
+        <!-- 圖卡 3：個人智慧日曆 -->
+        <div class="content-card" id="card-calendar">
             <h3><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 個人智慧日曆</h3>
             <div class="calendar-tabs">
                 <button class="calendar-tab-btn active" onclick="switchCalendar(0)">行程日曆 A</button>
@@ -312,69 +431,452 @@
             <div class="calendar-wrapper"><iframe data-src="https://calendar.google.com/calendar/embed?src=m7k83ecsm3pqukojfjt8gjt6u0%40group.calendar.google.com&ctz=Asia%2FTaipei"></iframe></div>
             <div class="calendar-wrapper"><iframe data-src="https://calendar.google.com/calendar/embed?src=3q9aujb2lch5d6ggkehe97a7do%40group.calendar.google.com&ctz=Asia%2FTaipei"></iframe></div>
         </div>
-    </div>
 
-    <!-- 科學計算機 Modal 視窗 -->
-    <div id="calc-modal" class="calc-modal-overlay" onclick="if(event.target===this) toggleCalculatorModal()">
-        <div class="calc-container">
-            <div class="calc-header">
-                <span><i class="fas fa-calculator"></i> 科學計算機</span>
-                <button class="calc-close-btn" onclick="toggleCalculatorModal()"><i class="fas fa-xmark"></i></button>
-            </div>
-            <input type="text" id="calc-display" class="calc-display" readonly placeholder="0">
-            <div class="calc-grid">
-                <button class="calc-btn func" onclick="calcAppend('sin(')">sin</button>
-                <button class="calc-btn func" onclick="calcAppend('cos(')">cos</button>
-                <button class="calc-btn func" onclick="calcAppend('tan(')">tan</button>
-                <button class="calc-btn clear" onclick="calcClear()">AC</button>
-                <button class="calc-btn clear" onclick="calcBackspace()"><i class="fas fa-backspace"></i></button>
-
-                <button class="calc-btn func" onclick="calcAppend('sqrt(')">√</button>
-                <button class="calc-btn func" onclick="calcAppend('^')">^</button>
-                <button class="calc-btn func" onclick="calcAppend('(')">(</button>
-                <button class="calc-btn func" onclick="calcAppend(')')">)</button>
-                <button class="calc-btn operator" onclick="calcAppend('/')">÷</button>
-
-                <button class="calc-btn func" onclick="calcAppend('log(')">log</button>
-                <button class="calc-btn" onclick="calcAppend('7')">7</button>
-                <button class="calc-btn" onclick="calcAppend('8')">8</button>
-                <button class="calc-btn" onclick="calcAppend('9')">9</button>
-                <button class="calc-btn operator" onclick="calcAppend('*')">×</button>
-
-                <button class="calc-btn func" onclick="calcAppend('ln(')">ln</button>
-                <button class="calc-btn" onclick="calcAppend('4')">4</button>
-                <button class="calc-btn" onclick="calcAppend('5')">5</button>
-                <button class="calc-btn" onclick="calcAppend('6')">6</button>
-                <button class="calc-btn operator" onclick="calcAppend('-')">-</button>
-
-                <button class="calc-btn func" onclick="calcAppend('π')">π</button>
-                <button class="calc-btn" onclick="calcAppend('1')">1</button>
-                <button class="calc-btn" onclick="calcAppend('2')">2</button>
-                <button class="calc-btn" onclick="calcAppend('3')">3</button>
-                <button class="calc-btn operator" onclick="calcAppend('+')">+</button>
-
-                <button class="calc-btn func" onclick="calcAppend('e')">e</button>
-                <button class="calc-btn" onclick="calcAppend('0')">0</button>
-                <button class="calc-btn" onclick="calcAppend('.')">.</button>
-                <button class="calc-btn equals" onclick="calcCalculate()">=</button>
+        <!-- 圖卡 4：快速便條紙 -->
+        <div class="content-card" id="card-note">
+            <h3><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</h3>
+            <textarea id="quick-note-area" class="note-textarea" placeholder="在此輸入隨手筆記、聯絡簿重點或待辦事項（系統將自動即時儲存）..." oninput="saveQuickNote()"></textarea>
+            <div class="note-footer">
+                <span id="note-status">已自動同步儲存</span>
+                <div class="note-actions">
+                    <button class="note-btn" onclick="copyQuickNote()"><i class="fas fa-copy"></i> 複製</button>
+                    <button class="note-btn danger" onclick="clearQuickNote()"><i class="fas fa-trash-alt"></i> 清空</button>
+                </div>
             </div>
         </div>
+
+        <!-- 圖卡 5：智慧計時器 -->
+        <div class="content-card" id="card-timer">
+            <h3><i class="fas fa-stopwatch"></i> 智慧計時器</h3>
+            <div class="card-mode-tabs">
+                <button id="mode-countdown-btn" class="card-mode-btn active" onclick="switchTimerMode('countdown')">倒數計時</button>
+                <button id="mode-stopwatch-btn" class="card-mode-btn" onclick="switchTimerMode('stopwatch')">碼錶計時</button>
+            </div>
+
+            <div class="timer-screen">
+                <div class="timer-digits" id="timer-display">00:05:00<span class="timer-ms" id="timer-ms"></span></div>
+            </div>
+
+            <div id="countdown-setup">
+                <div class="timer-inputs">
+                    <input type="number" id="t-hours" class="timer-input-box" min="0" max="99" value="0" placeholder="時" onchange="syncCountdownDisplay()"> <span>時</span>
+                    <input type="number" id="t-minutes" class="timer-input-box" min="0" max="59" value="5" placeholder="分" onchange="syncCountdownDisplay()"> <span>分</span>
+                    <input type="number" id="t-seconds" class="timer-input-box" min="0" max="59" value="0" placeholder="秒" onchange="syncCountdownDisplay()"> <span>秒</span>
+                </div>
+                <div class="timer-presets">
+                    <button class="preset-btn" onclick="setTimerPreset(0, 1, 0)">1 分鐘</button>
+                    <button class="preset-btn" onclick="setTimerPreset(0, 5, 0)">5 分鐘</button>
+                    <button class="preset-btn" onclick="setTimerPreset(0, 10, 0)">10 分鐘</button>
+                    <button class="preset-btn" onclick="setTimerPreset(0, 25, 0)">25 分鐘</button>
+                </div>
+            </div>
+
+            <div class="timer-controls">
+                <button id="t-start-btn" class="t-ctrl-btn t-btn-start" onclick="toggleTimerRun()">開始</button>
+                <button id="t-lap-btn" class="t-ctrl-btn t-btn-lap" onclick="recordLap()" style="display: none;">分圈</button>
+                <button class="t-ctrl-btn t-btn-reset" onclick="resetTimer()">重置</button>
+            </div>
+
+            <div id="lap-list" class="lap-list" style="display: none;"></div>
+        </div>
+
+        <!-- 圖卡 6：科學計算機與單位換算 -->
+        <div class="content-card" id="card-calc">
+            <h3><i class="fas fa-calculator" style="color: #ff9f43;"></i> 計算機與單位換算</h3>
+            <div class="card-mode-tabs">
+                <button id="mode-calc-btn" class="card-mode-btn active" onclick="switchCalcMode('calc')">科學計算機</button>
+                <button id="mode-conv-btn" class="card-mode-btn" onclick="switchCalcMode('conv')">單位換算</button>
+            </div>
+
+            <!-- 模式 A：科學計算機 -->
+            <div id="calc-panel">
+                <input type="text" id="calc-display" class="calc-display" readonly placeholder="0">
+                <div class="calc-grid">
+                    <button class="calc-btn func" onclick="calcAppend('sin(')">sin</button>
+                    <button class="calc-btn func" onclick="calcAppend('cos(')">cos</button>
+                    <button class="calc-btn func" onclick="calcAppend('tan(')">tan</button>
+                    <button class="calc-btn clear" onclick="calcClear()">AC</button>
+                    <button class="calc-btn clear" onclick="calcBackspace()"><i class="fas fa-backspace"></i></button>
+
+                    <button class="calc-btn func" onclick="calcAppend('sqrt(')">√</button>
+                    <button class="calc-btn func" onclick="calcAppend('^')">^</button>
+                    <button class="calc-btn func" onclick="calcAppend('(')">(</button>
+                    <button class="calc-btn func" onclick="calcAppend(')')">)</button>
+                    <button class="calc-btn operator" onclick="calcAppend('/')">÷</button>
+
+                    <button class="calc-btn func" onclick="calcAppend('log(')">log</button>
+                    <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                    <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                    <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                    <button class="calc-btn operator" onclick="calcAppend('*')">×</button>
+
+                    <button class="calc-btn func" onclick="calcAppend('ln(')">ln</button>
+                    <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                    <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                    <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                    <button class="calc-btn operator" onclick="calcAppend('-')">-</button>
+
+                    <button class="calc-btn func" onclick="calcAppend('π')">π</button>
+                    <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                    <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                    <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                    <button class="calc-btn operator" onclick="calcAppend('+')">+</button>
+
+                    <button class="calc-btn func" onclick="calcAppend('e')">e</button>
+                    <button class="calc-btn" onclick="calcAppend('0')">0</button>
+                    <button class="calc-btn" onclick="calcAppend('.')">.</button>
+                    <button class="calc-btn equals" onclick="calcCalculate()">=</button>
+                </div>
+            </div>
+
+            <!-- 模式 B：單位換算器 -->
+            <div id="conv-panel" style="display: none;">
+                <div class="conv-box">
+                    <select id="conv-category" class="conv-select" onchange="updateConvUnits()">
+                        <option value="length">📏 長度換算 (公尺 / 公分 / 公里 / 英吋 / 英尺)</option>
+                        <option value="weight">⚖️ 重量換算 (公斤 / 公克 / 磅 / 台斤)</option>
+                        <option value="temp">🌡️ 溫度換算 (攝氏 °C / 華氏 °F / 克氏 K)</option>
+                        <option value="data">💾 數位容量 (MB / GB / TB / KB)</option>
+                    </select>
+
+                    <div class="conv-row">
+                        <input type="number" id="conv-val-from" class="conv-input" value="1" oninput="convertUnits('from')">
+                        <select id="conv-unit-from" class="conv-select" onchange="convertUnits('from')"></select>
+                    </div>
+
+                    <button type="button" class="conv-swap-btn" onclick="swapConvUnits()" title="交換單位">
+                        <i class="fas fa-arrow-down-up-across-line"></i>
+                    </button>
+
+                    <div class="conv-row">
+                        <input type="number" id="conv-val-to" class="conv-input" oninput="convertUnits('to')">
+                        <select id="conv-unit-to" class="conv-select" onchange="convertUnits('from')"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
         let allSearchItems = [];
         let preventAutoDropdown = false; 
 
-        // --- 科學計算機邏輯 ---
-        function toggleCalculatorModal() {
-            const modal = document.getElementById('calc-modal');
-            if (modal.classList.contains('active')) {
-                modal.classList.remove('active');
-            } else {
-                modal.classList.add('active');
+        // --- 平滑捲動並強調圖卡 ---
+        function scrollToCard(cardId) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('highlight-flash');
+            setTimeout(() => {
+                card.classList.remove('highlight-flash');
+            }, 1500);
+        }
+
+        // --- 快速便條紙邏輯 (localStorage 自動儲存) ---
+        function initQuickNote() {
+            const savedNote = localStorage.getItem('dashboard_quick_note');
+            if (savedNote !== null) {
+                document.getElementById('quick-note-area').value = savedNote;
             }
         }
 
+        function saveQuickNote() {
+            const content = document.getElementById('quick-note-area').value;
+            localStorage.setItem('dashboard_quick_note', content);
+            const statusEl = document.getElementById('note-status');
+            statusEl.textContent = '儲存中...';
+            clearTimeout(window.noteSaveTimeout);
+            window.noteSaveTimeout = setTimeout(() => {
+                statusEl.textContent = '已自動同步儲存';
+            }, 400);
+        }
+
+        function copyQuickNote() {
+            const noteArea = document.getElementById('quick-note-area');
+            if (!noteArea.value) return;
+            navigator.clipboard.writeText(noteArea.value).then(() => {
+                const statusEl = document.getElementById('note-status');
+                statusEl.textContent = '✅ 已複製到剪貼簿！';
+                setTimeout(() => { statusEl.textContent = '已自動同步儲存'; }, 1500);
+            });
+        }
+
+        function clearQuickNote() {
+            const noteArea = document.getElementById('quick-note-area');
+            if (!noteArea.value) return;
+            if (confirm('確定要清空所有便條紙內容嗎？')) {
+                noteArea.value = '';
+                saveQuickNote();
+            }
+        }
+
+        // --- 計算機與單位換算切換與運算邏輯 ---
+        function switchCalcMode(mode) {
+            document.getElementById('mode-calc-btn').classList.toggle('active', mode === 'calc');
+            document.getElementById('mode-conv-btn').classList.toggle('active', mode === 'conv');
+            document.getElementById('calc-panel').style.display = mode === 'calc' ? 'block' : 'none';
+            document.getElementById('conv-panel').style.display = mode === 'conv' ? 'block' : 'none';
+        }
+
+        const unitData = {
+            length: {
+                units: { m: '公尺 (m)', cm: '公分 (cm)', km: '公里 (km)', mm: '毫米 (mm)', inch: '英吋 (in)', ft: '英尺 (ft)' },
+                rates: { m: 1, cm: 0.01, km: 1000, mm: 0.001, inch: 0.0254, ft: 0.3048 }
+            },
+            weight: {
+                units: { kg: '公斤 (kg)', g: '公克 (g)', lb: '磅 (lb)', oz: '盎司 (oz)', tjin: '台斤' },
+                rates: { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.0283495, tjin: 0.6 }
+            },
+            data: {
+                units: { GB: 'GB', MB: 'MB', TB: 'TB', KB: 'KB' },
+                rates: { KB: 1, MB: 1024, GB: 1048576, TB: 1073741824 }
+            },
+            temp: {
+                units: { C: '攝氏 (°C)', F: '華氏 (°F)', K: '克氏 (K)' }
+            }
+        };
+
+        function updateConvUnits() {
+            const cat = document.getElementById('conv-category').value;
+            const fromSelect = document.getElementById('conv-unit-from');
+            const toSelect = document.getElementById('conv-unit-to');
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+
+            const units = unitData[cat].units;
+            const keys = Object.keys(units);
+            keys.forEach((key, idx) => {
+                fromSelect.add(new Option(units[key], key));
+                toSelect.add(new Option(units[key], key));
+            });
+            if (keys.length > 1) toSelect.selectedIndex = 1;
+            convertUnits('from');
+        }
+
+        function swapConvUnits() {
+            const fromSelect = document.getElementById('conv-unit-from');
+            const toSelect = document.getElementById('conv-unit-to');
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+            convertUnits('from');
+        }
+
+        function convertUnits(direction) {
+            const cat = document.getElementById('conv-category').value;
+            const fromUnit = document.getElementById('conv-unit-from').value;
+            const toUnit = document.getElementById('conv-unit-to').value;
+            const fromInput = document.getElementById('conv-val-from');
+            const toInput = document.getElementById('conv-val-to');
+
+            const sourceInput = direction === 'from' ? fromInput : toInput;
+            const targetInput = direction === 'from' ? toInput : fromInput;
+            const srcUnit = direction === 'from' ? fromUnit : toUnit;
+            const dstUnit = direction === 'from' ? toUnit : fromUnit;
+
+            const val = parseFloat(sourceInput.value);
+            if (isNaN(val)) {
+                targetInput.value = '';
+                return;
+            }
+
+            let result = 0;
+            if (cat === 'temp') {
+                let celsius = val;
+                if (srcUnit === 'F') celsius = (val - 32) * 5 / 9;
+                else if (srcUnit === 'K') celsius = val - 273.15;
+
+                if (dstUnit === 'C') result = celsius;
+                else if (dstUnit === 'F') result = celsius * 9 / 5 + 32;
+                else if (dstUnit === 'K') result = celsius + 273.15;
+            } else {
+                const rates = unitData[cat].rates;
+                const baseVal = val * rates[srcUnit];
+                result = baseVal / rates[dstUnit];
+            }
+
+            targetInput.value = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
+        }
+
+        // --- 計時器與碼錶邏輯 ---
+        let timerMode = 'countdown';
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let remainingMs = 5 * 60 * 1000;
+        let elapsedMs = 0;
+        let lastTickTime = 0;
+        let lapCount = 0;
+
+        function switchTimerMode(mode) {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                updateStartBtnUI(false);
+            }
+            timerMode = mode;
+            document.getElementById('mode-countdown-btn').classList.toggle('active', mode === 'countdown');
+            document.getElementById('mode-stopwatch-btn').classList.toggle('active', mode === 'stopwatch');
+
+            const setupEl = document.getElementById('countdown-setup');
+            const lapBtn = document.getElementById('t-lap-btn');
+            const lapList = document.getElementById('lap-list');
+
+            if (mode === 'countdown') {
+                setupEl.style.display = 'block';
+                lapBtn.style.display = 'none';
+                lapList.style.display = 'none';
+                syncCountdownDisplay();
+            } else {
+                setupEl.style.display = 'none';
+                lapBtn.style.display = 'block';
+                lapList.style.display = 'block';
+                elapsedMs = 0;
+                lapCount = 0;
+                lapList.innerHTML = '';
+                renderStopwatch(0);
+            }
+        }
+
+        function syncCountdownDisplay() {
+            if (isTimerRunning) return;
+            const h = Math.max(0, parseInt(document.getElementById('t-hours').value) || 0);
+            const m = Math.max(0, Math.min(59, parseInt(document.getElementById('t-minutes').value) || 0));
+            const s = Math.max(0, Math.min(59, parseInt(document.getElementById('t-seconds').value) || 0));
+            remainingMs = ((h * 3600) + (m * 60) + s) * 1000;
+            renderCountdown(remainingMs);
+        }
+
+        function setTimerPreset(h, m, s) {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                updateStartBtnUI(false);
+            }
+            document.getElementById('t-hours').value = h;
+            document.getElementById('t-minutes').value = m;
+            document.getElementById('t-seconds').value = s;
+            syncCountdownDisplay();
+        }
+
+        function renderCountdown(ms) {
+            const totalSec = Math.ceil(ms / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            const str = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            document.getElementById('timer-display').innerHTML = `${str}<span class="timer-ms"></span>`;
+        }
+
+        function renderStopwatch(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            const centi = Math.floor((ms % 1000) / 10);
+            const str = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            document.getElementById('timer-display').innerHTML = `${str}<span class="timer-ms">.${String(centi).padStart(2, '0')}</span>`;
+        }
+
+        function updateStartBtnUI(running) {
+            const btn = document.getElementById('t-start-btn');
+            if (running) {
+                btn.textContent = '暫停';
+                btn.className = 't-ctrl-btn t-btn-pause';
+            } else {
+                btn.textContent = '開始';
+                btn.className = 't-ctrl-btn t-btn-start';
+            }
+        }
+
+        function playBeepSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.8);
+            } catch (e) {}
+        }
+
+        function toggleTimerRun() {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                updateStartBtnUI(false);
+            } else {
+                if (timerMode === 'countdown') {
+                    if (remainingMs <= 0) syncCountdownDisplay();
+                    if (remainingMs <= 0) return;
+                }
+                isTimerRunning = true;
+                updateStartBtnUI(true);
+                lastTickTime = Date.now();
+
+                timerInterval = setInterval(() => {
+                    const now = Date.now();
+                    const delta = now - lastTickTime;
+                    lastTickTime = now;
+
+                    if (timerMode === 'countdown') {
+                        remainingMs -= delta;
+                        if (remainingMs <= 0) {
+                            remainingMs = 0;
+                            renderCountdown(0);
+                            clearInterval(timerInterval);
+                            isTimerRunning = false;
+                            updateStartBtnUI(false);
+                            playBeepSound();
+                            setTimeout(() => alert('⏰ 倒數計時結束！'), 100);
+                        } else {
+                            renderCountdown(remainingMs);
+                        }
+                    } else {
+                        elapsedMs += delta;
+                        renderStopwatch(elapsedMs);
+                    }
+                }, 50);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            updateStartBtnUI(false);
+            if (timerMode === 'countdown') {
+                syncCountdownDisplay();
+            } else {
+                elapsedMs = 0;
+                lapCount = 0;
+                document.getElementById('lap-list').innerHTML = '';
+                renderStopwatch(0);
+            }
+        }
+
+        function recordLap() {
+            if (timerMode !== 'stopwatch' || elapsedMs === 0) return;
+            lapCount++;
+            const lapList = document.getElementById('lap-list');
+            const totalSec = Math.floor(elapsedMs / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            const centi = Math.floor((elapsedMs % 1000) / 10);
+            const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(centi).padStart(2, '0')}`;
+
+            const div = document.createElement('div');
+            div.className = 'lap-item';
+            div.innerHTML = `<span>分圈 ${lapCount}</span><span>${timeStr}</span>`;
+            lapList.prepend(div);
+        }
+
+        // --- 科學計算機按鍵邏輯 ---
         function calcAppend(val) {
             const display = document.getElementById('calc-display');
             display.value += val;
@@ -480,8 +982,11 @@
                         if (cmdMatch) {
                             webUrl = cmdMatch[1];
                             if (cmdMatch[2]) iosUrl = cmdMatch[2];
-                        } else if (onclickAttr.includes('toggleCalculatorModal')) {
-                            webUrl = 'javascript:toggleCalculatorModal()';
+                        } else {
+                            const scrollMatch = onclickAttr.match(/scrollToCard\(['"]([^'"]+)['"]\)/);
+                            if (scrollMatch) {
+                                webUrl = `javascript:scrollToCard('${scrollMatch[1]}')`;
+                            }
                         }
                     }
                 }
@@ -489,7 +994,7 @@
                 if (webUrl) {
                     allSearchItems.push({
                         title: title,
-                        desc: webUrl.startsWith('javascript:') ? '開啟內建工具' : webUrl,
+                        desc: webUrl.startsWith('javascript:') ? '定位至頁面圖卡' : webUrl,
                         url: webUrl,
                         iosUrl: iosUrl,
                         icon: iconClass,
@@ -699,6 +1204,8 @@
 
         window.onload = function() {
             initSearchDatabase();
+            initQuickNote();
+            updateConvUnits();
 
             // 延遲 3 秒後載入雷達圖 iframe 與所有日曆 iframe
             setTimeout(() => {
