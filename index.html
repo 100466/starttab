@@ -16,6 +16,10 @@
             --sheet-green: #107c41;
             --fb-blue: #1877F2;
             --messenger-color: #00B2FF;
+            --ios-orange: #ff9f0a;
+            --ios-light-gray: #a5a5a5;
+            --ios-dark-gray: #333333;
+            --ios-sci-gray: #212121;
         }
 
         html { scroll-behavior: smooth; }
@@ -183,49 +187,119 @@
         .calendar-wrapper.active { display: block; animation: fadeIn 0.3s; }
         .calendar-wrapper iframe { width: 100%; height: 100%; border: none; }
 
-        /* 通用分頁切換標籤 (計時器 / 計算機&換算共用) */
-        .card-mode-tabs { display: flex; gap: 8px; margin-bottom: 15px; background: rgba(0,0,0,0.4); padding: 5px; border-radius: 12px; }
+        /* 通用分頁切換標籤 */
+        .card-mode-tabs { display: flex; gap: 6px; margin-bottom: 15px; background: rgba(0,0,0,0.45); padding: 5px; border-radius: 14px; }
         .card-mode-btn {
-            flex: 1; background: none; border: none; color: rgba(255,255,255,0.6); padding: 8px;
-            border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s;
+            flex: 1; background: none; border: none; color: rgba(255,255,255,0.65); padding: 8px 6px;
+            border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s;
         }
         .card-mode-btn.active { background: var(--accent-blue); color: #000; }
+        .card-mode-btn.ios-active { background: var(--ios-orange); color: #fff; }
 
-        /* 科學計算機圖卡內部樣式 */
-        .calc-display {
-            width: 100%; height: 60px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px; color: #fff; font-size: 24px; text-align: right; padding: 10px 15px; box-sizing: border-box;
-            margin-bottom: 15px; overflow-x: auto; font-family: monospace; outline: none;
+        /* =========================================================
+           Apple iOS 科學計算機風格樣式
+           ========================================================= */
+        .ios-calc-body {
+            background: #000000;
+            border-radius: 24px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.03);
         }
-        .calc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-        .calc-btn {
-            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
-            color: white; padding: 13px 5px; border-radius: 10px; font-size: 14px; cursor: pointer;
-            transition: 0.2s; text-align: center; font-weight: 500;
-        }
-        .calc-btn:hover { background: rgba(0, 210, 255, 0.25); border-color: var(--accent-blue); }
-        .calc-btn.operator { background: rgba(0, 210, 255, 0.15); color: var(--accent-blue); }
-        .calc-btn.func { background: rgba(255, 255, 255, 0.12); color: #f39c12; }
-        .calc-btn.equals { background: var(--accent-blue); color: #000; font-weight: bold; grid-column: span 2; }
-        .calc-btn.clear { background: rgba(255, 71, 87, 0.2); color: #ff4757; }
 
-        /* 單位換算器樣式 */
+        .ios-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            min-height: 88px;
+            padding: 6px 10px 14px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            user-select: all;
+        }
+
+        .ios-expr {
+            font-size: 16px;
+            color: #8e8e93;
+            min-height: 22px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 4px;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+        }
+
+        .ios-result {
+            font-size: 46px;
+            font-weight: 300;
+            color: #ffffff;
+            line-height: 1.1;
+            max-width: 100%;
+            overflow-x: auto;
+            white-space: nowrap;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            letter-spacing: -0.5px;
+        }
+        .ios-result::-webkit-scrollbar { height: 0; }
+
+        .ios-btn {
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: filter 0.12s ease, transform 0.08s ease, background-color 0.15s ease, color 0.15s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            user-select: none;
+        }
+        .ios-btn:active {
+            transform: scale(0.94);
+            filter: brightness(1.35);
+        }
+
+        .ios-btn.num { background-color: var(--ios-dark-gray); color: #ffffff; }
+        .ios-btn.top-func { background-color: var(--ios-light-gray); color: #000000; font-weight: 500; }
+        .ios-btn.op { background-color: var(--ios-orange); color: #ffffff; }
+        .ios-btn.op.active-op { background-color: #ffffff; color: var(--ios-orange); }
+
+        /* 科學計算機 6 欄圓形鍵盤 */
+        .ios-sci-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        .ios-sci-grid .ios-btn {
+            height: 48px;
+            font-size: 17px;
+            border-radius: 24px;
+        }
+        .ios-sci-grid .ios-btn.sci-fn {
+            background-color: var(--ios-sci-gray);
+            color: #e5e5ea;
+            font-size: 14px;
+        }
+        .ios-sci-grid .ios-btn.top-func { font-size: 16px; }
+        .ios-sci-grid .ios-btn.op { font-size: 22px; padding-bottom: 2px; }
+
+        /* 單位換算器樣式 (Apple 風格融合) */
         .conv-box { display: flex; flex-direction: column; gap: 12px; text-align: left; }
         .conv-select, .conv-input {
-            width: 100%; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 10px; color: white; padding: 10px 12px; font-size: 15px; box-sizing: border-box; outline: none;
+            width: 100%; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px; color: white; padding: 12px 14px; font-size: 15px; box-sizing: border-box; outline: none;
         }
-        .conv-select:focus, .conv-input:focus { border-color: var(--accent-blue); }
-        .conv-select option { background: #1e1e1e; color: white; }
+        .conv-select:focus, .conv-input:focus { border-color: var(--ios-orange); }
+        .conv-select option { background: #1c1c1e; color: white; }
         .conv-row { display: flex; gap: 8px; align-items: center; }
-        .conv-row .conv-input { flex: 1.4; font-family: monospace; font-size: 18px; }
+        .conv-row .conv-input { flex: 1.4; font-family: -apple-system, monospace; font-size: 20px; color: var(--ios-orange); font-weight: 500; }
         .conv-row .conv-select { flex: 1; }
         .conv-swap-btn {
-            align-self: center; background: rgba(0, 210, 255, 0.15); border: 1px solid rgba(0, 210, 255, 0.3);
-            color: var(--accent-blue); width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; transition: 0.2s;
+            align-self: center; background: rgba(255, 159, 10, 0.18); border: 1px solid rgba(255, 159, 10, 0.4);
+            color: var(--ios-orange); width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: 0.25s;
         }
-        .conv-swap-btn:hover { background: var(--accent-blue); color: #000; transform: rotate(180deg); }
+        .conv-swap-btn:hover { background: var(--ios-orange); color: #000; transform: rotate(180deg); }
 
         /* 計時器圖卡內部樣式 */
         .timer-screen {
@@ -321,7 +395,7 @@
             <div class="dropdown-content">
                 <button onclick="scrollToCard('card-note')"><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</button>
                 <button onclick="scrollToCard('card-timer')"><i class="fas fa-stopwatch" style="color: #00d2ff;"></i> 智慧計時器</button>
-                <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f43;"></i> 計算機與單位換算</button>
+                <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f0a;"></i> 科學計算機與單位換算</button>
                 <button onclick="smartRedirect('https://translate.google.com/', 'googletranslate://')"><i class="fas fa-language" style="color: #4285F4;"></i> Google 翻譯</button>
                 <a href="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" target="_self"><i class="fas fa-cloud-rain" style="color: #74b9ff;"></i> 氣象署雷達回波圖</a>
                 <button onclick="smartRedirect('https://keep.google.com/', 'googlekeep://')"><i class="fas fa-lightbulb" style="color: var(--keep-yellow);"></i> Google Keep 筆記/待辦</button>
@@ -480,56 +554,60 @@
             <div id="lap-list" class="lap-list" style="display: none;"></div>
         </div>
 
-        <!-- 圖卡 6：科學計算機與單位換算 -->
+        <!-- 圖卡 6：Apple 風格科學計算機與單位換算 -->
         <div class="content-card" id="card-calc">
-            <h3><i class="fas fa-calculator" style="color: #ff9f43;"></i> 計算機與單位換算</h3>
+            <h3><i class="fas fa-calculator" style="color: var(--ios-orange);"></i> 科學計算機與單位換算</h3>
             <div class="card-mode-tabs">
-                <button id="mode-calc-btn" class="card-mode-btn active" onclick="switchCalcMode('calc')">科學計算機</button>
+                <button id="mode-sci-btn" class="card-mode-btn ios-active" onclick="switchCalcMode('sci')">科學計算機</button>
                 <button id="mode-conv-btn" class="card-mode-btn" onclick="switchCalcMode('conv')">單位換算</button>
             </div>
 
-            <!-- 模式 A：科學計算機 -->
-            <div id="calc-panel">
-                <input type="text" id="calc-display" class="calc-display" readonly placeholder="0">
-                <div class="calc-grid">
-                    <button class="calc-btn func" onclick="calcAppend('sin(')">sin</button>
-                    <button class="calc-btn func" onclick="calcAppend('cos(')">cos</button>
-                    <button class="calc-btn func" onclick="calcAppend('tan(')">tan</button>
-                    <button class="calc-btn clear" onclick="calcClear()">AC</button>
-                    <button class="calc-btn clear" onclick="calcBackspace()"><i class="fas fa-backspace"></i></button>
+            <!-- 科學計算機主體 (Apple 雙行螢幕 + 科學鍵盤) -->
+            <div id="ios-calc-wrapper" class="ios-calc-body">
+                <div class="ios-screen">
+                    <div id="ios-expr-display" class="ios-expr"></div>
+                    <div id="ios-main-display" class="ios-result">0</div>
+                </div>
 
-                    <button class="calc-btn func" onclick="calcAppend('sqrt(')">√</button>
-                    <button class="calc-btn func" onclick="calcAppend('^')">^</button>
-                    <button class="calc-btn func" onclick="calcAppend('(')">(</button>
-                    <button class="calc-btn func" onclick="calcAppend(')')">)</button>
-                    <button class="calc-btn operator" onclick="calcAppend('/')">÷</button>
+                <div id="ios-sci-grid" class="ios-sci-grid">
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('sq')">x²</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('cube')">x³</button>
+                    <button id="ios-ac-btn-sci" class="ios-btn top-func" onclick="iosClear()">AC</button>
+                    <button class="ios-btn top-func" onclick="iosToggleSign()">±</button>
+                    <button class="ios-btn top-func" onclick="iosPercent()">%</button>
+                    <button class="ios-btn op" data-op="/" onclick="iosOperator('/')">÷</button>
 
-                    <button class="calc-btn func" onclick="calcAppend('log(')">log</button>
-                    <button class="calc-btn" onclick="calcAppend('7')">7</button>
-                    <button class="calc-btn" onclick="calcAppend('8')">8</button>
-                    <button class="calc-btn" onclick="calcAppend('9')">9</button>
-                    <button class="calc-btn operator" onclick="calcAppend('*')">×</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('sqrt')">√x</button>
+                    <button class="ios-btn sci-fn" onclick="iosOperator('^')">xʸ</button>
+                    <button class="ios-btn num" onclick="iosDigit('7')">7</button>
+                    <button class="ios-btn num" onclick="iosDigit('8')">8</button>
+                    <button class="ios-btn num" onclick="iosDigit('9')">9</button>
+                    <button class="ios-btn op" data-op="*" onclick="iosOperator('*')">×</button>
 
-                    <button class="calc-btn func" onclick="calcAppend('ln(')">ln</button>
-                    <button class="calc-btn" onclick="calcAppend('4')">4</button>
-                    <button class="calc-btn" onclick="calcAppend('5')">5</button>
-                    <button class="calc-btn" onclick="calcAppend('6')">6</button>
-                    <button class="calc-btn operator" onclick="calcAppend('-')">-</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('sin')">sin</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('cos')">cos</button>
+                    <button class="ios-btn num" onclick="iosDigit('4')">4</button>
+                    <button class="ios-btn num" onclick="iosDigit('5')">5</button>
+                    <button class="ios-btn num" onclick="iosDigit('6')">6</button>
+                    <button class="ios-btn op" data-op="-" onclick="iosOperator('-')">−</button>
 
-                    <button class="calc-btn func" onclick="calcAppend('π')">π</button>
-                    <button class="calc-btn" onclick="calcAppend('1')">1</button>
-                    <button class="calc-btn" onclick="calcAppend('2')">2</button>
-                    <button class="calc-btn" onclick="calcAppend('3')">3</button>
-                    <button class="calc-btn operator" onclick="calcAppend('+')">+</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('tan')">tan</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('log')">log₁₀</button>
+                    <button class="ios-btn num" onclick="iosDigit('1')">1</button>
+                    <button class="ios-btn num" onclick="iosDigit('2')">2</button>
+                    <button class="ios-btn num" onclick="iosDigit('3')">3</button>
+                    <button class="ios-btn op" data-op="+" onclick="iosOperator('+')">+</button>
 
-                    <button class="calc-btn func" onclick="calcAppend('e')">e</button>
-                    <button class="calc-btn" onclick="calcAppend('0')">0</button>
-                    <button class="calc-btn" onclick="calcAppend('.')">.</button>
-                    <button class="calc-btn equals" onclick="calcCalculate()">=</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('ln')">ln</button>
+                    <button class="ios-btn sci-fn" onclick="iosSciFunc('fact')">x!</button>
+                    <button class="ios-btn sci-fn" onclick="iosConstant('pi')">π</button>
+                    <button class="ios-btn num" onclick="iosDigit('0')">0</button>
+                    <button class="ios-btn num" onclick="iosDecimal()">.</button>
+                    <button class="ios-btn op" onclick="iosEquals()">=</button>
                 </div>
             </div>
 
-            <!-- 模式 B：單位換算器 -->
+            <!-- 單位換算器 -->
             <div id="conv-panel" style="display: none;">
                 <div class="conv-box">
                     <select id="conv-category" class="conv-select" onchange="updateConvUnits()">
@@ -573,7 +651,7 @@
             }, 1500);
         }
 
-        // --- 快速便條紙邏輯 (localStorage 自動儲存) ---
+        // --- 快速便條紙邏輯 ---
         function initQuickNote() {
             const savedNote = localStorage.getItem('dashboard_quick_note');
             if (savedNote !== null) {
@@ -611,14 +689,249 @@
             }
         }
 
-        // --- 計算機與單位換算切換與運算邏輯 ---
+        // =========================================================
+        // Apple iOS 科學計算機核心狀態機與邏輯
+        // =========================================================
+        let iosState = {
+            currentInput: '0',
+            prevValue: null,
+            operator: null,
+            waitingForSecondOperand: false,
+            justCalculated: false,
+            exprHistory: ''
+        };
+
+        const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^' };
+
+        function formatIosNumber(numStr) {
+            if (numStr === '錯誤' || numStr === 'Infinity' || numStr === '-Infinity' || numStr === 'NaN') return '錯誤';
+            const str = String(numStr);
+            if (str.includes('e')) return str;
+            const parts = str.split('.');
+            const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return parts.length > 1 ? `${intPart}.${parts[1]}` : intPart;
+        }
+
+        function updateIosDisplay() {
+            const mainEl = document.getElementById('ios-main-display');
+            const exprEl = document.getElementById('ios-expr-display');
+            const formatted = formatIosNumber(iosState.currentInput);
+            mainEl.textContent = formatted;
+
+            if (formatted.length > 12) mainEl.style.fontSize = '28px';
+            else if (formatted.length > 9) mainEl.style.fontSize = '36px';
+            else mainEl.style.fontSize = '46px';
+
+            exprEl.textContent = iosState.exprHistory;
+
+            const acLabel = (iosState.currentInput !== '0' && !iosState.justCalculated) ? 'C' : 'AC';
+            document.getElementById('ios-ac-btn-sci').textContent = acLabel;
+
+            document.querySelectorAll('.ios-btn.op').forEach(btn => {
+                if (iosState.waitingForSecondOperand && btn.dataset.op === iosState.operator) {
+                    btn.classList.add('active-op');
+                } else {
+                    btn.classList.remove('active-op');
+                }
+            });
+        }
+
+        function iosDigit(digit) {
+            if (iosState.currentInput === '錯誤') iosClear();
+            if (iosState.waitingForSecondOperand || iosState.justCalculated) {
+                iosState.currentInput = digit;
+                iosState.waitingForSecondOperand = false;
+                if (iosState.justCalculated) {
+                    iosState.exprHistory = '';
+                    iosState.justCalculated = false;
+                }
+            } else {
+                if (iosState.currentInput === '0') {
+                    iosState.currentInput = digit;
+                } else if (iosState.currentInput.replace(/[^0-9]/g, '').length < 15) {
+                    iosState.currentInput += digit;
+                }
+            }
+            updateIosDisplay();
+        }
+
+        function iosDecimal() {
+            if (iosState.currentInput === '錯誤') iosClear();
+            if (iosState.waitingForSecondOperand || iosState.justCalculated) {
+                iosState.currentInput = '0.';
+                iosState.waitingForSecondOperand = false;
+                if (iosState.justCalculated) {
+                    iosState.exprHistory = '';
+                    iosState.justCalculated = false;
+                }
+            } else if (!iosState.currentInput.includes('.')) {
+                iosState.currentInput += '.';
+            }
+            updateIosDisplay();
+        }
+
+        function iosClear() {
+            const isCMode = (iosState.currentInput !== '0' && !iosState.justCalculated);
+            if (isCMode) {
+                iosState.currentInput = '0';
+                if (iosState.operator !== null) {
+                    iosState.waitingForSecondOperand = true;
+                }
+            } else {
+                iosState.currentInput = '0';
+                iosState.prevValue = null;
+                iosState.operator = null;
+                iosState.waitingForSecondOperand = false;
+                iosState.justCalculated = false;
+                iosState.exprHistory = '';
+            }
+            updateIosDisplay();
+        }
+
+        function iosToggleSign() {
+            if (iosState.currentInput === '0' || iosState.currentInput === '錯誤') return;
+            if (iosState.currentInput.startsWith('-')) {
+                iosState.currentInput = iosState.currentInput.slice(1);
+            } else {
+                iosState.currentInput = '-' + iosState.currentInput;
+            }
+            updateIosDisplay();
+        }
+
+        function iosPercent() {
+            if (iosState.currentInput === '錯誤') return;
+            const val = parseFloat(iosState.currentInput);
+            if (!isNaN(val)) {
+                const res = parseFloat((val / 100).toPrecision(12));
+                iosState.currentInput = String(res);
+                updateIosDisplay();
+            }
+        }
+
+        function performBinaryCalc(a, b, op) {
+            let res = 0;
+            if (op === '+') res = a + b;
+            else if (op === '-') res = a - b;
+            else if (op === '*') res = a * b;
+            else if (op === '/') {
+                if (b === 0) return '錯誤';
+                res = a / b;
+            } else if (op === '^') {
+                res = Math.pow(a, b);
+            }
+            if (!isFinite(res) || isNaN(res)) return '錯誤';
+            return String(parseFloat(res.toPrecision(12)));
+        }
+
+        function iosOperator(nextOp) {
+            if (iosState.currentInput === '錯誤') return;
+            const inputValue = parseFloat(iosState.currentInput);
+
+            if (iosState.operator && iosState.waitingForSecondOperand) {
+                iosState.operator = nextOp;
+                iosState.exprHistory = `${formatIosNumber(iosState.prevValue)} ${opSymbols[nextOp]}`;
+                updateIosDisplay();
+                return;
+            }
+
+            if (iosState.prevValue === null) {
+                iosState.prevValue = inputValue;
+            } else if (iosState.operator) {
+                const result = performBinaryCalc(iosState.prevValue, inputValue, iosState.operator);
+                iosState.currentInput = result;
+                iosState.prevValue = result === '錯誤' ? null : parseFloat(result);
+            }
+
+            iosState.waitingForSecondOperand = true;
+            iosState.justCalculated = false;
+            iosState.operator = nextOp;
+            if (iosState.prevValue !== null) {
+                iosState.exprHistory = `${formatIosNumber(iosState.prevValue)} ${opSymbols[nextOp]}`;
+            }
+            updateIosDisplay();
+        }
+
+        function iosEquals() {
+            if (iosState.operator === null || iosState.waitingForSecondOperand || iosState.currentInput === '錯誤') return;
+            const secondOperand = parseFloat(iosState.currentInput);
+            const fullExpr = `${formatIosNumber(iosState.prevValue)} ${opSymbols[iosState.operator]} ${formatIosNumber(secondOperand)} =`;
+            const result = performBinaryCalc(iosState.prevValue, secondOperand, iosState.operator);
+
+            iosState.exprHistory = fullExpr;
+            iosState.currentInput = result;
+            iosState.prevValue = null;
+            iosState.operator = null;
+            iosState.waitingForSecondOperand = false;
+            iosState.justCalculated = true;
+            updateIosDisplay();
+        }
+
+        function iosConstant(type) {
+            if (type === 'pi') iosState.currentInput = String(parseFloat(Math.PI.toPrecision(12)));
+            else if (type === 'e') iosState.currentInput = String(parseFloat(Math.E.toPrecision(12)));
+            iosState.waitingForSecondOperand = false;
+            iosState.justCalculated = true;
+            updateIosDisplay();
+        }
+
+        function iosSciFunc(fn) {
+            if (iosState.currentInput === '錯誤') return;
+            const x = parseFloat(iosState.currentInput);
+            if (isNaN(x)) return;
+
+            let res;
+            let label = '';
+            const toRad = deg => deg * Math.PI / 180;
+
+            switch (fn) {
+                case 'sq': res = x * x; label = `(${formatIosNumber(x)})²`; break;
+                case 'cube': res = x * x * x; label = `(${formatIosNumber(x)})³`; break;
+                case 'sqrt': res = x < 0 ? NaN : Math.sqrt(x); label = `√(${formatIosNumber(x)})`; break;
+                case 'sin': res = Math.sin(toRad(x)); label = `sin(${formatIosNumber(x)}°)`; break;
+                case 'cos': res = Math.cos(toRad(x)); label = `cos(${formatIosNumber(x)}°)`; break;
+                case 'tan':
+                    if (Math.abs(x % 180) === 90) res = NaN;
+                    else res = Math.tan(toRad(x));
+                    label = `tan(${formatIosNumber(x)}°)`;
+                    break;
+                case 'log': res = x <= 0 ? NaN : Math.log10(x); label = `log(${formatIosNumber(x)})`; break;
+                case 'ln': res = x <= 0 ? NaN : Math.log(x); label = `ln(${formatIosNumber(x)})`; break;
+                case 'fact':
+                    if (x < 0 || !Number.isInteger(x) || x > 170) res = NaN;
+                    else {
+                        let f = 1;
+                        for (let i = 2; i <= x; i++) f *= i;
+                        res = f;
+                    }
+                    label = `${formatIosNumber(x)}!`;
+                    break;
+            }
+
+            if (!isFinite(res) || isNaN(res)) {
+                iosState.currentInput = '錯誤';
+            } else {
+                if (Math.abs(res) < 1e-12) res = 0;
+                iosState.currentInput = String(parseFloat(res.toPrecision(12)));
+            }
+            iosState.exprHistory = label;
+            iosState.justCalculated = true;
+            iosState.waitingForSecondOperand = false;
+            updateIosDisplay();
+        }
+
+        // --- 切換科學計算機 / 單位換算分頁 ---
         function switchCalcMode(mode) {
-            document.getElementById('mode-calc-btn').classList.toggle('active', mode === 'calc');
-            document.getElementById('mode-conv-btn').classList.toggle('active', mode === 'conv');
-            document.getElementById('calc-panel').style.display = mode === 'calc' ? 'block' : 'none';
+            const sciBtn = document.getElementById('mode-sci-btn');
+            const convBtn = document.getElementById('mode-conv-btn');
+
+            sciBtn.className = 'card-mode-btn' + (mode === 'sci' ? ' ios-active' : '');
+            convBtn.className = 'card-mode-btn' + (mode === 'conv' ? ' ios-active' : '');
+
+            document.getElementById('ios-calc-wrapper').style.display = mode === 'sci' ? 'block' : 'none';
             document.getElementById('conv-panel').style.display = mode === 'conv' ? 'block' : 'none';
         }
 
+        // --- 單位換算邏輯 ---
         const unitData = {
             length: {
                 units: { m: '公尺 (m)', cm: '公分 (cm)', km: '公里 (km)', mm: '毫米 (mm)', inch: '英吋 (in)', ft: '英尺 (ft)' },
@@ -646,7 +959,7 @@
 
             const units = unitData[cat].units;
             const keys = Object.keys(units);
-            keys.forEach((key, idx) => {
+            keys.forEach(key => {
                 fromSelect.add(new Option(units[key], key));
                 toSelect.add(new Option(units[key], key));
             });
@@ -874,47 +1187,6 @@
             div.className = 'lap-item';
             div.innerHTML = `<span>分圈 ${lapCount}</span><span>${timeStr}</span>`;
             lapList.prepend(div);
-        }
-
-        // --- 科學計算機按鍵邏輯 ---
-        function calcAppend(val) {
-            const display = document.getElementById('calc-display');
-            display.value += val;
-        }
-
-        function calcClear() {
-            document.getElementById('calc-display').value = '';
-        }
-
-        function calcBackspace() {
-            const display = document.getElementById('calc-display');
-            display.value = display.value.slice(0, -1);
-        }
-
-        function calcCalculate() {
-            const display = document.getElementById('calc-display');
-            if (!display.value) return;
-            try {
-                let expr = display.value
-                    .replace(/π/g, 'Math.PI')
-                    .replace(/e/g, 'Math.E')
-                    .replace(/sin\(/g, 'Math.sin(')
-                    .replace(/cos\(/g, 'Math.cos(')
-                    .replace(/tan\(/g, 'Math.tan(')
-                    .replace(/sqrt\(/g, 'Math.sqrt(')
-                    .replace(/log\(/g, 'Math.log10(')
-                    .replace(/ln\(/g, 'Math.log(')
-                    .replace(/\^/g, '**');
-
-                let res = Function('"use strict"; return (' + expr + ')')();
-                if (res !== undefined && !isNaN(res)) {
-                    display.value = Number.isInteger(res) ? res : parseFloat(res.toFixed(8));
-                } else {
-                    display.value = 'Error';
-                }
-            } catch (e) {
-                display.value = 'Error';
-            }
         }
 
         // --- 搜尋歷史資料庫管理 ---
