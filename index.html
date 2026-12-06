@@ -174,18 +174,97 @@
         .time-label { background: rgba(255,255,255,0.05); font-weight: bold; width: 45px; }
         .lunch-break td { background: rgba(0, 210, 255, 0.15); font-size: 13px; letter-spacing: 2px; color: var(--accent-blue); font-weight: bold; }
 
-        /* 多重日曆分頁切換樣式 */
-        .calendar-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
-        .calendar-tab-btn {
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            color: white; padding: 7px 14px; border-radius: 30px; cursor: pointer; font-size: 13px; transition: 0.3s;
+        /* 空白自訂日曆網址輸入與顯示樣式 */
+        .calendar-url-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
         }
-        .calendar-tab-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: var(--accent-blue); }
-        .calendar-tab-btn.active { background: var(--calendar-green); border-color: var(--calendar-green); box-shadow: 0 0 10px rgba(52, 168, 83, 0.4); }
+        .calendar-url-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 9px 12px;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .calendar-url-input:focus {
+            border-color: var(--calendar-green);
+            box-shadow: 0 0 10px rgba(52, 168, 83, 0.25);
+        }
+        .calendar-url-input::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+        }
+        .calendar-action-btn {
+            background: var(--calendar-green);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 0 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .calendar-action-btn:hover {
+            filter: brightness(1.15);
+        }
+        .calendar-action-btn.clear-btn {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            border: 1px solid rgba(255, 71, 87, 0.35);
+            padding: 0 11px;
+        }
+        .calendar-action-btn.clear-btn:hover {
+            background: rgba(255, 71, 87, 0.35);
+        }
 
-        .calendar-wrapper { width: 100%; height: 480px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: white; display: none; }
-        .calendar-wrapper.active { display: block; animation: fadeIn 0.3s; }
-        .calendar-wrapper iframe { width: 100%; height: 100%; border: none; }
+        .calendar-wrapper {
+            width: 100%;
+            height: 480px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(0, 0, 0, 0.35);
+            position: relative;
+        }
+        .calendar-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #ffffff;
+            display: none;
+        }
+        .calendar-empty-state {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.55);
+            padding: 20px;
+            box-sizing: border-box;
+            gap: 10px;
+        }
+        .calendar-empty-state i {
+            font-size: 42px;
+            color: rgba(52, 168, 83, 0.65);
+            margin-bottom: 4px;
+        }
+        .calendar-empty-state p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .calendar-empty-state span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.38);
+        }
 
         /* 通用分頁切換標籤 */
         .card-mode-tabs { display: flex; gap: 6px; margin-bottom: 15px; background: rgba(0,0,0,0.45); padding: 5px; border-radius: 14px; }
@@ -208,7 +287,7 @@
             user-select: none;
         }
 
-        /* 頂部控制列（左側狀態標示 + 右側計算機/換算切換鈕） */
+        /* 頂部控制列 */
         .ios18-topbar {
             display: flex;
             justify-content: space-between;
@@ -258,7 +337,6 @@
             padding: 4px 4px 12px;
         }
 
-        /* 純計算機模式顯示 */
         .ios18-pure-screen {
             display: flex;
             flex-direction: column;
@@ -287,7 +365,7 @@
         }
         .ios18-main-val::-webkit-scrollbar { height: 0; }
 
-        /* 單位換算整合顯示（仿截圖上下兩行 + 中間橘色 ↑↓） */
+        /* 單位換算整合顯示 */
         .ios18-conv-screen {
             display: none;
             flex-direction: column;
@@ -351,7 +429,7 @@
             background: #2c2c2e;
         }
 
-        /* 按鍵網格區（完全對齊截圖 6 欄膠囊圓角鍵） */
+        /* 按鍵網格區 */
         .ios18-sci-section {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -379,7 +457,6 @@
             filter: brightness(1.4);
         }
 
-        /* 上半部 5 排科學按鈕 */
         .ios18-btn.sci {
             background-color: var(--ios-sci-gray);
             color: #f2f2f7;
@@ -394,7 +471,6 @@
             font-weight: 600;
         }
 
-        /* 下半部 5 排標準按鈕 */
         .ios18-btn.top-fn {
             background-color: var(--ios-top-gray);
             color: #ffffff;
@@ -520,11 +596,12 @@
                 <button onclick="scrollToCard('card-note')"><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</button>
                 <button onclick="scrollToCard('card-timer')"><i class="fas fa-stopwatch" style="color: #00d2ff;"></i> 智慧計時器</button>
                 <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f0a;"></i> Apple 科學計算機</button>
+                <button onclick="scrollToCard('card-calendar')"><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 自訂空白日曆</button>
                 <button onclick="smartRedirect('https://translate.google.com/', 'googletranslate://')"><i class="fas fa-language" style="color: #4285F4;"></i> Google 翻譯</button>
                 <a href="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" target="_self"><i class="fas fa-cloud-rain" style="color: #74b9ff;"></i> 氣象署雷達回波圖</a>
                 <button onclick="smartRedirect('https://keep.google.com/', 'googlekeep://')"><i class="fas fa-lightbulb" style="color: var(--keep-yellow);"></i> Google Keep 筆記/待辦</button>
                 <button onclick="smartRedirect('https://drive.google.com/', 'googledrive://')"><i class="fab fa-google-drive" style="color: #4285F4;"></i> Google 雲端硬碟</button>
-                <button onclick="smartRedirect('https://calendar.google.com/', 'calshow://')"><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 智慧行事曆</button>
+                <button onclick="smartRedirect('https://calendar.google.com/', 'calshow://')"><i class="far fa-calendar-check" style="color: var(--calendar-green);"></i> Google 行事曆 App</button>
                 <button onclick="smartRedirect('https://mail.google.com/', 'googlegmail://')"><i class="fas fa-envelope" style="color: #EA4335;"></i> Gmail 信箱</button>
                 <button onclick="smartRedirect('https://maps.google.com/', 'comgooglemaps://')"><i class="fas fa-map-location-dot" style="color: #34A853;"></i> Google 地圖</button>
                 <button onclick="smartRedirect('https://docs.google.com/', 'googledocs://')"><i class="fas fa-file-lines" style="color: var(--doc-blue);"></i> Google 文件</button>
@@ -615,19 +692,22 @@
             </table>
         </div>
 
-        <!-- 圖卡 3：個人智慧日曆 -->
+        <!-- 圖卡 3：空白自訂日曆 (需自行輸入網址) -->
         <div class="content-card" id="card-calendar">
             <h3><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 個人智慧日曆</h3>
-            <div class="calendar-tabs">
-                <button class="calendar-tab-btn active" onclick="switchCalendar(0)">行程日曆 A</button>
-                <button class="calendar-tab-btn" onclick="switchCalendar(1)">個人日曆</button>
-                <button class="calendar-tab-btn" onclick="switchCalendar(2)">行程日曆 B</button>
-                <button class="calendar-tab-btn" onclick="switchCalendar(3)">行程日曆 C</button>
+            <div class="calendar-url-bar">
+                <input type="text" id="custom-calendar-url" class="calendar-url-input" placeholder="請貼上 Google 日曆內嵌網址 (Embed URL) 或 iframe 語法..." onkeydown="if(event.key==='Enter') applyCustomCalendar()">
+                <button type="button" class="calendar-action-btn" onclick="applyCustomCalendar()">載入日曆</button>
+                <button type="button" class="calendar-action-btn clear-btn" onclick="clearCustomCalendar()" title="清空日曆網址"><i class="fas fa-trash-alt"></i></button>
             </div>
-            <div class="calendar-wrapper active"><iframe data-src="https://calendar.google.com/calendar/embed?src=c_a6c9f987bddfab6ae56e125c44395fa3ddfd11ca11844a00788df7269f740389%40group.calendar.google.com&ctz=Asia%2FTaipei"></iframe></div>
-            <div class="calendar-wrapper"><iframe data-src="https://calendar.google.com/calendar/embed?src=jerry3361999%40gmail.com&ctz=Asia%2FTaipei"></iframe></div>
-            <div class="calendar-wrapper"><iframe data-src="https://calendar.google.com/calendar/embed?src=m7k83ecsm3pqukojfjt8gjt6u0%40group.calendar.google.com&ctz=Asia%2FTaipei"></iframe></div>
-            <div class="calendar-wrapper"><iframe data-src="https://calendar.google.com/calendar/embed?src=3q9aujb2lch5d6ggkehe97a7do%40group.calendar.google.com&ctz=Asia%2FTaipei"></iframe></div>
+            <div class="calendar-wrapper">
+                <div id="calendar-empty-state" class="calendar-empty-state">
+                    <i class="far fa-calendar-plus"></i>
+                    <p>目前為空白日曆，請在上方輸入框貼上您的日曆網址</p>
+                    <span>系統會自動記住您輸入的網址，支援直接貼上 Google 日曆 &lt;iframe&gt; 內嵌碼</span>
+                </div>
+                <iframe id="custom-calendar-iframe"></iframe>
+            </div>
         </div>
 
         <!-- 圖卡 4：快速便條紙 -->
@@ -708,7 +788,7 @@
                         <div id="ios18-main-val" class="ios18-main-val">0</div>
                     </div>
 
-                    <!-- B. 整合單位換算顯示 (1:1 還原截圖) -->
+                    <!-- B. 整合單位換算顯示 -->
                     <div id="ios18-conv-screen" class="ios18-conv-screen">
                         <div class="ios18-conv-row">
                             <span id="ios18-conv-top-val" class="ios18-conv-num">0.</span>
@@ -727,7 +807,7 @@
                     </div>
                 </div>
 
-                <!-- 上半部：6 欄 x 5 排科學按鍵 (完全對齊截圖) -->
+                <!-- 上半部：6 欄 x 5 排科學按鍵 -->
                 <div class="ios18-sci-section">
                     <button class="ios18-btn sci" onclick="ios18Paren('(')">(</button>
                     <button class="ios18-btn sci" onclick="ios18Paren(')')">)</button>
@@ -765,7 +845,7 @@
                     <button class="ios18-btn sci" id="ios18-rad-btn" onclick="toggleIosRad()">Rad</button>
                 </div>
 
-                <!-- 下半部：4 欄 x 5 排標準按鍵 (完全對齊截圖) -->
+                <!-- 下半部：4 欄 x 5 排標準按鍵 -->
                 <div class="ios18-main-section">
                     <button class="ios18-btn top-fn" onclick="ios18Backspace()"><i class="fas fa-delete-left"></i></button>
                     <button class="ios18-btn top-fn" id="ios18-ac-btn" onclick="ios18Clear()">AC</button>
@@ -810,6 +890,60 @@
             setTimeout(() => {
                 card.classList.remove('highlight-flash');
             }, 1500);
+        }
+
+        // --- 空白自訂日曆邏輯 ---
+        function extractCalendarUrl(rawInput) {
+            const trimmed = rawInput.trim();
+            if (!trimmed) return '';
+            // 若貼上整段 <iframe src="..."> 語法，自動解析出 src 網址
+            const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+            if (srcMatch && srcMatch[1]) {
+                return srcMatch[1].trim();
+            }
+            if (!/^https?:\/\//i.test(trimmed)) {
+                return 'https://' + trimmed;
+            }
+            return trimmed;
+        }
+
+        function renderCustomCalendar(url) {
+            const iframe = document.getElementById('custom-calendar-iframe');
+            const emptyState = document.getElementById('calendar-empty-state');
+            if (url) {
+                iframe.src = url;
+                iframe.style.display = 'block';
+                emptyState.style.display = 'none';
+            } else {
+                iframe.src = '';
+                iframe.style.display = 'none';
+                emptyState.style.display = 'flex';
+            }
+        }
+
+        function applyCustomCalendar() {
+            const inputEl = document.getElementById('custom-calendar-url');
+            const cleanUrl = extractCalendarUrl(inputEl.value);
+            if (!cleanUrl) {
+                clearCustomCalendar();
+                return;
+            }
+            inputEl.value = cleanUrl;
+            localStorage.setItem('dashboard_custom_calendar_url', cleanUrl);
+            renderCustomCalendar(cleanUrl);
+        }
+
+        function clearCustomCalendar() {
+            const inputEl = document.getElementById('custom-calendar-url');
+            inputEl.value = '';
+            localStorage.removeItem('dashboard_custom_calendar_url');
+            renderCustomCalendar('');
+        }
+
+        function initCustomCalendar() {
+            const savedUrl = localStorage.getItem('dashboard_custom_calendar_url') || '';
+            document.getElementById('custom-calendar-url').value = savedUrl;
+            renderCustomCalendar(savedUrl);
         }
 
         // --- 快速便條紙邏輯 ---
@@ -914,11 +1048,9 @@
 
             exprEl.textContent = calc18.exprHistory;
 
-            // AC / C 狀態切換
             const acBtn = document.getElementById('ios18-ac-btn');
             acBtn.textContent = (calc18.currentInput !== '0' && !calc18.justCalculated) ? 'C' : 'AC';
 
-            // 運算符反白高亮
             document.querySelectorAll('.ios18-btn.op').forEach(btn => {
                 if (calc18.waitingForSecond && btn.dataset.op === calc18.operator) {
                     btn.classList.add('active-op');
@@ -927,7 +1059,6 @@
                 }
             });
 
-            // 若處於單位換算整合模式，同步更新上下兩行
             if (calc18.isConvertMode) {
                 const topEl = document.getElementById('ios18-conv-top-val');
                 topEl.textContent = format18Number(calc18.currentInput, calc18.currentInput === '0');
@@ -1756,31 +1887,16 @@
             initSearchDatabase();
             initQuickNote();
             updateIosConvUnits();
+            initCustomCalendar();
 
-            // 延遲 3 秒後載入雷達圖 iframe 與所有日曆 iframe
+            // 延遲 3 秒後載入雷達圖 iframe
             setTimeout(() => {
                 const radarIframe = document.getElementById('radar-iframe');
                 if (radarIframe && radarIframe.dataset.src) {
                     radarIframe.src = radarIframe.dataset.src;
                 }
-
-                const calIframes = document.querySelectorAll('.calendar-wrapper iframe');
-                calIframes.forEach(iframe => {
-                    if (iframe.dataset.src) {
-                        iframe.src = iframe.dataset.src;
-                    }
-                });
             }, 3000);
         };
-
-        function switchCalendar(index) {
-            const tabs = document.querySelectorAll('.calendar-tab-btn');
-            const wrappers = document.querySelectorAll('.calendar-wrapper');
-            tabs.forEach(tab => tab.classList.remove('active'));
-            wrappers.forEach(wrap => wrap.classList.remove('active'));
-            tabs[index].classList.add('active');
-            wrappers[index].classList.add('active');
-        }
 
         function smartRedirect(webUrl, iosUrl) {
             const userAgent = navigator.userAgent || navigator.vendor || window.opera;
