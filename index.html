@@ -174,7 +174,126 @@
         .time-label { background: rgba(255,255,255,0.05); font-weight: bold; width: 45px; }
         .lunch-break td { background: rgba(0, 210, 255, 0.15); font-size: 13px; letter-spacing: 2px; color: var(--accent-blue); font-weight: bold; }
 
-        /* 空白自訂日曆網址輸入與顯示樣式 */
+        /* =========================================================
+           標準月曆 + 自訂網址日曆雙模式樣式
+           ========================================================= */
+        .std-cal-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 15px;
+        }
+        .std-cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .std-cal-title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+        .std-cal-nav {
+            display: flex;
+            gap: 6px;
+        }
+        .std-cal-nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .std-cal-nav-btn:hover {
+            background: rgba(52, 168, 83, 0.3);
+            border-color: var(--calendar-green);
+        }
+
+        .std-cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.65);
+        }
+        .std-cal-weekdays div:first-child { color: #ff6b6b; }
+        .std-cal-weekdays div:last-child { color: #74b9ff; }
+
+        .std-cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        .std-cal-day {
+            aspect-ratio: 1 / 0.88;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            transition: 0.15s;
+        }
+        .std-cal-day:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .std-cal-day.other-month {
+            opacity: 0.28;
+        }
+        .std-cal-day.sun { color: #ff7675; }
+        .std-cal-day.sat { color: #74b9ff; }
+        .std-cal-day.today {
+            background: rgba(52, 168, 83, 0.28);
+            border-color: var(--calendar-green);
+            color: #ffffff;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(52, 168, 83, 0.35);
+        }
+        .std-cal-day.selected {
+            border-color: var(--accent-blue);
+            background: rgba(0, 210, 255, 0.22);
+        }
+        .std-cal-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--keep-yellow);
+            margin-top: 3px;
+        }
+
+        /* 單日記事列 */
+        .std-cal-memo-bar {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: left;
+        }
+        .std-cal-memo-label {
+            font-size: 12px;
+            color: var(--accent-blue);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .std-cal-memo-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 自訂網址日曆輸入與顯示樣式 */
         .calendar-url-bar {
             display: flex;
             gap: 8px;
@@ -225,7 +344,7 @@
 
         .calendar-wrapper {
             width: 100%;
-            height: 480px;
+            height: 410px;
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid rgba(255,255,255,0.12);
@@ -273,6 +392,7 @@
             border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s;
         }
         .card-mode-btn.active { background: var(--accent-blue); color: #000; }
+        .card-mode-btn.cal-active { background: var(--calendar-green); color: #fff; }
 
         /* =========================================================
            iOS 18 原生科學計算機 + 單位換算 1:1 還原樣式
@@ -287,7 +407,6 @@
             user-select: none;
         }
 
-        /* 頂部控制列 */
         .ios18-topbar {
             display: flex;
             justify-content: space-between;
@@ -328,7 +447,6 @@
         }
         .ios18-cat-select option { background: #1c1c1e; color: #fff; }
 
-        /* 雙行顯示幕區 */
         .ios18-display-box {
             min-height: 112px;
             display: flex;
@@ -365,7 +483,6 @@
         }
         .ios18-main-val::-webkit-scrollbar { height: 0; }
 
-        /* 單位換算整合顯示 */
         .ios18-conv-screen {
             display: none;
             flex-direction: column;
@@ -429,7 +546,6 @@
             background: #2c2c2e;
         }
 
-        /* 按鍵網格區 */
         .ios18-sci-section {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -596,7 +712,7 @@
                 <button onclick="scrollToCard('card-note')"><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</button>
                 <button onclick="scrollToCard('card-timer')"><i class="fas fa-stopwatch" style="color: #00d2ff;"></i> 智慧計時器</button>
                 <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f0a;"></i> Apple 科學計算機</button>
-                <button onclick="scrollToCard('card-calendar')"><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 自訂空白日曆</button>
+                <button onclick="scrollToCard('card-calendar')"><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 個人智慧日曆</button>
                 <button onclick="smartRedirect('https://translate.google.com/', 'googletranslate://')"><i class="fas fa-language" style="color: #4285F4;"></i> Google 翻譯</button>
                 <a href="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" target="_self"><i class="fas fa-cloud-rain" style="color: #74b9ff;"></i> 氣象署雷達回波圖</a>
                 <button onclick="smartRedirect('https://keep.google.com/', 'googlekeep://')"><i class="fas fa-lightbulb" style="color: var(--keep-yellow);"></i> Google Keep 筆記/待辦</button>
@@ -692,21 +808,57 @@
             </table>
         </div>
 
-        <!-- 圖卡 3：空白自訂日曆 (需自行輸入網址) -->
+        <!-- 圖卡 3：個人智慧日曆 (標準月曆 + 空白自訂網址雙模式) -->
         <div class="content-card" id="card-calendar">
             <h3><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 個人智慧日曆</h3>
-            <div class="calendar-url-bar">
-                <input type="text" id="custom-calendar-url" class="calendar-url-input" placeholder="請貼上 Google 日曆內嵌網址 (Embed URL) 或 iframe 語法..." onkeydown="if(event.key==='Enter') applyCustomCalendar()">
-                <button type="button" class="calendar-action-btn" onclick="applyCustomCalendar()">載入日曆</button>
-                <button type="button" class="calendar-action-btn clear-btn" onclick="clearCustomCalendar()" title="清空日曆網址"><i class="fas fa-trash-alt"></i></button>
+            <div class="card-mode-tabs">
+                <button id="cal-tab-standard" class="card-mode-btn cal-active" onclick="switchCalendarTab('standard')">標準月曆</button>
+                <button id="cal-tab-custom" class="card-mode-btn" onclick="switchCalendarTab('custom')">自訂網址日曆</button>
             </div>
-            <div class="calendar-wrapper">
-                <div id="calendar-empty-state" class="calendar-empty-state">
-                    <i class="far fa-calendar-plus"></i>
-                    <p>目前為空白日曆，請在上方輸入框貼上您的日曆網址</p>
-                    <span>系統會自動記住您輸入的網址，支援直接貼上 Google 日曆 &lt;iframe&gt; 內嵌碼</span>
+
+            <!-- 模式 A：內建標準月曆（支援單日記事） -->
+            <div id="cal-panel-standard" class="std-cal-box">
+                <div class="std-cal-header">
+                    <button type="button" class="std-cal-nav-btn" onclick="changeStdMonth(-1)" title="上個月"><i class="fas fa-chevron-left"></i></button>
+                    <div id="std-cal-title" class="std-cal-title">2026年 12月</div>
+                    <div class="std-cal-nav">
+                        <button type="button" class="std-cal-nav-btn" onclick="goStdToday()">今天</button>
+                        <button type="button" class="std-cal-nav-btn" onclick="changeStdMonth(1)" title="下個月"><i class="fas fa-chevron-right"></i></button>
+                    </div>
                 </div>
-                <iframe id="custom-calendar-iframe"></iframe>
+
+                <div class="std-cal-weekdays">
+                    <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+                </div>
+                <div id="std-cal-days" class="std-cal-days"></div>
+
+                <div class="std-cal-memo-bar">
+                    <div class="std-cal-memo-label">
+                        <span id="std-cal-selected-label">📅 選擇日期可記錄行程備忘</span>
+                        <span id="std-cal-memo-status" style="color: rgba(255,255,255,0.45);"></span>
+                    </div>
+                    <div class="std-cal-memo-row">
+                        <input type="text" id="std-cal-memo-input" class="calendar-url-input" placeholder="輸入當日行程或備忘（自動儲存）..." oninput="saveStdDateMemo()">
+                        <button type="button" class="calendar-action-btn clear-btn" onclick="clearStdDateMemo()" title="清除當日備忘"><i class="fas fa-eraser"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 模式 B：空白自訂日曆 (需自行輸入網址) -->
+            <div id="cal-panel-custom" style="display: none;">
+                <div class="calendar-url-bar">
+                    <input type="text" id="custom-calendar-url" class="calendar-url-input" placeholder="請貼上 Google 日曆內嵌網址 (Embed URL) 或 iframe 語法..." onkeydown="if(event.key==='Enter') applyCustomCalendar()">
+                    <button type="button" class="calendar-action-btn" onclick="applyCustomCalendar()">載入日曆</button>
+                    <button type="button" class="calendar-action-btn clear-btn" onclick="clearCustomCalendar()" title="清空日曆網址"><i class="fas fa-trash-alt"></i></button>
+                </div>
+                <div class="calendar-wrapper">
+                    <div id="calendar-empty-state" class="calendar-empty-state">
+                        <i class="far fa-calendar-plus"></i>
+                        <p>目前為空白日曆，請在上方輸入框貼上您的日曆網址</p>
+                        <span>系統會自動記住您輸入的網址，支援直接貼上 Google 日曆 &lt;iframe&gt; 內嵌碼</span>
+                    </div>
+                    <iframe id="custom-calendar-iframe"></iframe>
+                </div>
             </div>
         </div>
 
@@ -892,11 +1044,151 @@
             }, 1500);
         }
 
-        // --- 空白自訂日曆邏輯 ---
+        // =========================================================
+        // 個人智慧日曆：標準月曆 + 空白自訂網址雙模式
+        // =========================================================
+        let stdCalYear = new Date().getFullYear();
+        let stdCalMonth = new Date().getMonth();
+        let stdSelectedDateKey = '';
+
+        function formatDateKey(y, m, d) {
+            return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        function getStdCalMemos() {
+            try {
+                return JSON.parse(localStorage.getItem('dashboard_std_cal_memos')) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function switchCalendarTab(tab) {
+            const stdTabBtn = document.getElementById('cal-tab-standard');
+            const cusTabBtn = document.getElementById('cal-tab-custom');
+            const stdPanel = document.getElementById('cal-panel-standard');
+            const cusPanel = document.getElementById('cal-panel-custom');
+
+            stdTabBtn.className = 'card-mode-btn' + (tab === 'standard' ? ' cal-active' : '');
+            cusTabBtn.className = 'card-mode-btn' + (tab === 'custom' ? ' cal-active' : '');
+
+            stdPanel.style.display = tab === 'standard' ? 'block' : 'none';
+            cusPanel.style.display = tab === 'custom' ? 'block' : 'none';
+        }
+
+        function renderStandardCalendar() {
+            const titleEl = document.getElementById('std-cal-title');
+            const daysContainer = document.getElementById('std-cal-days');
+            titleEl.textContent = `${stdCalYear} 年 ${stdCalMonth + 1} 月`;
+            daysContainer.innerHTML = '';
+
+            const firstDayOfMonth = new Date(stdCalYear, stdCalMonth, 1).getDay();
+            const daysInMonth = new Date(stdCalYear, stdCalMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(stdCalYear, stdCalMonth, 0).getDate();
+
+            const today = new Date();
+            const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+            const memos = getStdCalMemos();
+
+            // 上個月補齊空格
+            for (let i = firstDayOfMonth - 1; i >= 0; i--) {
+                const dayNum = prevMonthDays - i;
+                const cell = document.createElement('div');
+                cell.className = 'std-cal-day other-month';
+                cell.textContent = dayNum;
+                daysContainer.appendChild(cell);
+            }
+
+            // 本月日期
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateObj = new Date(stdCalYear, stdCalMonth, d);
+                const dow = dateObj.getDay();
+                const dateKey = formatDateKey(stdCalYear, stdCalMonth, d);
+
+                const cell = document.createElement('div');
+                cell.className = 'std-cal-day';
+                if (dow === 0) cell.classList.add('sun');
+                if (dow === 6) cell.classList.add('sat');
+                if (dateKey === todayKey) cell.classList.add('today');
+                if (dateKey === stdSelectedDateKey) cell.classList.add('selected');
+
+                const numSpan = document.createElement('span');
+                numSpan.textContent = d;
+                cell.appendChild(numSpan);
+
+                if (memos[dateKey]) {
+                    const dot = document.createElement('span');
+                    dot.className = 'std-cal-dot';
+                    cell.appendChild(dot);
+                }
+
+                cell.onclick = () => selectStdDate(dateKey);
+                daysContainer.appendChild(cell);
+            }
+
+            // 下個月補齊 42 格 (6 週)
+            const totalCells = firstDayOfMonth + daysInMonth;
+            const remainingCells = (totalCells <= 35 ? 35 : 42) - totalCells;
+            for (let n = 1; n <= remainingCells; n++) {
+                const cell = document.createElement('div');
+                cell.className = 'std-cal-day other-month';
+                cell.textContent = n;
+                daysContainer.appendChild(cell);
+            }
+        }
+
+        function selectStdDate(dateKey) {
+            stdSelectedDateKey = dateKey;
+            const memos = getStdCalMemos();
+            document.getElementById('std-cal-selected-label').textContent = `📅 ${dateKey} 行程備忘`;
+            document.getElementById('std-cal-memo-input').value = memos[dateKey] || '';
+            document.getElementById('std-cal-memo-status').textContent = '';
+            renderStandardCalendar();
+        }
+
+        function saveStdDateMemo() {
+            if (!stdSelectedDateKey) return;
+            const val = document.getElementById('std-cal-memo-input').value;
+            const memos = getStdCalMemos();
+            if (val.trim()) {
+                memos[stdSelectedDateKey] = val;
+            } else {
+                delete memos[stdSelectedDateKey];
+            }
+            localStorage.setItem('dashboard_std_cal_memos', JSON.stringify(memos));
+            document.getElementById('std-cal-memo-status').textContent = '已儲存';
+            renderStandardCalendar();
+        }
+
+        function clearStdDateMemo() {
+            if (!stdSelectedDateKey) return;
+            document.getElementById('std-cal-memo-input').value = '';
+            saveStdDateMemo();
+        }
+
+        function changeStdMonth(offset) {
+            stdCalMonth += offset;
+            if (stdCalMonth < 0) {
+                stdCalMonth = 11;
+                stdCalYear--;
+            } else if (stdCalMonth > 11) {
+                stdCalMonth = 0;
+                stdCalYear++;
+            }
+            renderStandardCalendar();
+        }
+
+        function goStdToday() {
+            const now = new Date();
+            stdCalYear = now.getFullYear();
+            stdCalMonth = now.getMonth();
+            selectStdDate(formatDateKey(stdCalYear, stdCalMonth, now.getDate()));
+        }
+
+        // --- 空白自訂網址日曆邏輯 ---
         function extractCalendarUrl(rawInput) {
             const trimmed = rawInput.trim();
             if (!trimmed) return '';
-            // 若貼上整段 <iframe src="..."> 語法，自動解析出 src 網址
             const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
             if (srcMatch && srcMatch[1]) {
                 return srcMatch[1].trim();
@@ -940,7 +1232,14 @@
             renderCustomCalendar('');
         }
 
-        function initCustomCalendar() {
+        function initCalendars() {
+            // 初始化標準月曆並預設選取今天
+            const now = new Date();
+            stdCalYear = now.getFullYear();
+            stdCalMonth = now.getMonth();
+            selectStdDate(formatDateKey(stdCalYear, stdCalMonth, now.getDate()));
+
+            // 初始化自訂網址日曆
             const savedUrl = localStorage.getItem('dashboard_custom_calendar_url') || '';
             document.getElementById('custom-calendar-url').value = savedUrl;
             renderCustomCalendar(savedUrl);
@@ -1887,7 +2186,7 @@
             initSearchDatabase();
             initQuickNote();
             updateIosConvUnits();
-            initCustomCalendar();
+            initCalendars();
 
             // 延遲 3 秒後載入雷達圖 iframe
             setTimeout(() => {
