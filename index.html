@@ -17,9 +17,9 @@
             --fb-blue: #1877F2;
             --messenger-color: #00B2FF;
             --ios-orange: #ff9f0a;
-            --ios-light-gray: #a5a5a5;
-            --ios-dark-gray: #333333;
-            --ios-sci-gray: #212121;
+            --ios-top-gray: #5c5c5f;
+            --ios-num-gray: #333336;
+            --ios-sci-gray: #212124;
         }
 
         html { scroll-behavior: smooth; }
@@ -194,44 +194,89 @@
             border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s;
         }
         .card-mode-btn.active { background: var(--accent-blue); color: #000; }
-        .card-mode-btn.ios-active { background: var(--ios-orange); color: #fff; }
 
         /* =========================================================
-           Apple iOS 科學計算機風格樣式
+           iOS 18 原生科學計算機 + 單位換算 1:1 還原樣式
            ========================================================= */
-        .ios-calc-body {
+        .ios18-calc {
             background: #000000;
-            border-radius: 24px;
-            padding: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: inset 0 0 20px rgba(255,255,255,0.03);
+            border-radius: 28px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.75);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+            user-select: none;
         }
 
-        .ios-screen {
+        /* 頂部控制列（左側狀態標示 + 右側計算機/換算切換鈕） */
+        .ios18-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .ios18-circle-icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #1c1c1e;
+            border: none;
+            color: #ffffff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ios18-circle-icon-btn:hover { background: #2c2c2e; }
+        .ios18-circle-icon-btn.conv-on {
+            background: rgba(255, 159, 10, 0.22);
+            color: var(--ios-orange);
+            border: 1px solid rgba(255, 159, 10, 0.45);
+        }
+
+        .ios18-cat-select {
+            background: #1c1c1e;
+            color: #d1d1d6;
+            border: none;
+            border-radius: 16px;
+            padding: 5px 12px;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+        .ios18-cat-select option { background: #1c1c1e; color: #fff; }
+
+        /* 雙行顯示幕區 */
+        .ios18-display-box {
+            min-height: 112px;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
-            align-items: flex-end;
-            min-height: 88px;
-            padding: 6px 10px 14px;
-            margin-bottom: 10px;
-            overflow: hidden;
-            user-select: all;
+            padding: 4px 4px 12px;
         }
 
-        .ios-expr {
-            font-size: 16px;
+        /* 純計算機模式顯示 */
+        .ios18-pure-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: flex-end;
+            width: 100%;
+        }
+        .ios18-expr {
+            font-size: 18px;
             color: #8e8e93;
-            min-height: 22px;
+            min-height: 24px;
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            margin-bottom: 4px;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            margin-bottom: 2px;
         }
-
-        .ios-result {
+        .ios18-main-val {
             font-size: 46px;
             font-weight: 300;
             color: #ffffff;
@@ -239,67 +284,146 @@
             max-width: 100%;
             overflow-x: auto;
             white-space: nowrap;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-            letter-spacing: -0.5px;
         }
-        .ios-result::-webkit-scrollbar { height: 0; }
+        .ios18-main-val::-webkit-scrollbar { height: 0; }
 
-        .ios-btn {
+        /* 單位換算整合顯示（仿截圖上下兩行 + 中間橘色 ↑↓） */
+        .ios18-conv-screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+        }
+        .ios18-conv-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 4px 0;
+        }
+        .ios18-conv-num {
+            font-size: 38px;
+            font-weight: 300;
+            color: #ffffff;
+            max-width: 68%;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .ios18-conv-num.secondary {
+            color: #98989d;
+        }
+        .ios18-conv-num::-webkit-scrollbar { height: 0; }
+
+        .ios18-unit-picker {
+            background: transparent;
+            border: none;
+            color: #98989d;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .ios18-unit-picker:hover { color: #ffffff; background: rgba(255,255,255,0.08); }
+        .ios18-unit-picker option { background: #1c1c1e; color: #ffffff; }
+
+        .ios18-divider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 2px 0;
+        }
+        .ios18-swap-icon {
+            background: none;
+            border: none;
+            color: var(--ios-orange);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .ios18-swap-icon:hover { transform: scale(1.15); }
+        .ios18-divider-line {
+            flex: 1;
+            height: 1px;
+            background: #2c2c2e;
+        }
+
+        /* 按鍵網格區（完全對齊截圖 6 欄膠囊圓角鍵） */
+        .ios18-sci-section {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin-bottom: 7px;
+        }
+
+        .ios18-main-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .ios18-btn {
             border: none;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: filter 0.12s ease, transform 0.08s ease, background-color 0.15s ease, color 0.15s ease;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-            user-select: none;
+            font-family: inherit;
+            transition: filter 0.1s ease, transform 0.07s ease, background-color 0.15s ease, color 0.15s ease;
         }
-        .ios-btn:active {
-            transform: scale(0.94);
-            filter: brightness(1.35);
+        .ios18-btn:active {
+            transform: scale(0.93);
+            filter: brightness(1.4);
         }
 
-        .ios-btn.num { background-color: var(--ios-dark-gray); color: #ffffff; }
-        .ios-btn.top-func { background-color: var(--ios-light-gray); color: #000000; font-weight: 500; }
-        .ios-btn.op { background-color: var(--ios-orange); color: #ffffff; }
-        .ios-btn.op.active-op { background-color: #ffffff; color: var(--ios-orange); }
-
-        /* 科學計算機 6 欄圓形鍵盤 */
-        .ios-sci-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-        }
-        .ios-sci-grid .ios-btn {
-            height: 48px;
-            font-size: 17px;
-            border-radius: 24px;
-        }
-        .ios-sci-grid .ios-btn.sci-fn {
+        /* 上半部 5 排科學按鈕 */
+        .ios18-btn.sci {
             background-color: var(--ios-sci-gray);
-            color: #e5e5ea;
-            font-size: 14px;
+            color: #f2f2f7;
+            height: 36px;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: 400;
         }
-        .ios-sci-grid .ios-btn.top-func { font-size: 16px; }
-        .ios-sci-grid .ios-btn.op { font-size: 22px; padding-bottom: 2px; }
+        .ios18-btn.sci.active-toggle {
+            background-color: #636366;
+            color: #ffffff;
+            font-weight: 600;
+        }
 
-        /* 單位換算器樣式 (Apple 風格融合) */
-        .conv-box { display: flex; flex-direction: column; gap: 12px; text-align: left; }
-        .conv-select, .conv-input {
-            width: 100%; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 14px; color: white; padding: 12px 14px; font-size: 15px; box-sizing: border-box; outline: none;
+        /* 下半部 5 排標準按鈕 */
+        .ios18-btn.top-fn {
+            background-color: var(--ios-top-gray);
+            color: #ffffff;
+            height: 46px;
+            border-radius: 23px;
+            font-size: 18px;
+            font-weight: 400;
         }
-        .conv-select:focus, .conv-input:focus { border-color: var(--ios-orange); }
-        .conv-select option { background: #1c1c1e; color: white; }
-        .conv-row { display: flex; gap: 8px; align-items: center; }
-        .conv-row .conv-input { flex: 1.4; font-family: -apple-system, monospace; font-size: 20px; color: var(--ios-orange); font-weight: 500; }
-        .conv-row .conv-select { flex: 1; }
-        .conv-swap-btn {
-            align-self: center; background: rgba(255, 159, 10, 0.18); border: 1px solid rgba(255, 159, 10, 0.4);
-            color: var(--ios-orange); width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; transition: 0.25s;
+        .ios18-btn.num {
+            background-color: var(--ios-num-gray);
+            color: #ffffff;
+            height: 46px;
+            border-radius: 23px;
+            font-size: 21px;
+            font-weight: 400;
         }
-        .conv-swap-btn:hover { background: var(--ios-orange); color: #000; transform: rotate(180deg); }
+        .ios18-btn.op {
+            background-color: var(--ios-orange);
+            color: #ffffff;
+            height: 46px;
+            border-radius: 23px;
+            font-size: 24px;
+            font-weight: 400;
+            padding-bottom: 2px;
+        }
+        .ios18-btn.op.active-op {
+            background-color: #ffffff;
+            color: var(--ios-orange);
+        }
 
         /* 計時器圖卡內部樣式 */
         .timer-screen {
@@ -395,7 +519,7 @@
             <div class="dropdown-content">
                 <button onclick="scrollToCard('card-note')"><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</button>
                 <button onclick="scrollToCard('card-timer')"><i class="fas fa-stopwatch" style="color: #00d2ff;"></i> 智慧計時器</button>
-                <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f0a;"></i> 科學計算機與單位換算</button>
+                <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f0a;"></i> Apple 科學計算機</button>
                 <button onclick="smartRedirect('https://translate.google.com/', 'googletranslate://')"><i class="fas fa-language" style="color: #4285F4;"></i> Google 翻譯</button>
                 <a href="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" target="_self"><i class="fas fa-cloud-rain" style="color: #74b9ff;"></i> 氣象署雷達回波圖</a>
                 <button onclick="smartRedirect('https://keep.google.com/', 'googlekeep://')"><i class="fas fa-lightbulb" style="color: var(--keep-yellow);"></i> Google Keep 筆記/待辦</button>
@@ -554,82 +678,119 @@
             <div id="lap-list" class="lap-list" style="display: none;"></div>
         </div>
 
-        <!-- 圖卡 6：Apple 風格科學計算機與單位換算 -->
+        <!-- 圖卡 6：iOS 18 科學計算機 (整合單位換算) -->
         <div class="content-card" id="card-calc">
-            <h3><i class="fas fa-calculator" style="color: var(--ios-orange);"></i> 科學計算機與單位換算</h3>
-            <div class="card-mode-tabs">
-                <button id="mode-sci-btn" class="card-mode-btn ios-active" onclick="switchCalcMode('sci')">科學計算機</button>
-                <button id="mode-conv-btn" class="card-mode-btn" onclick="switchCalcMode('conv')">單位換算</button>
-            </div>
+            <h3><i class="fas fa-calculator" style="color: var(--ios-orange);"></i> 科學計算機</h3>
 
-            <!-- 科學計算機主體 (Apple 雙行螢幕 + 科學鍵盤) -->
-            <div id="ios-calc-wrapper" class="ios-calc-body">
-                <div class="ios-screen">
-                    <div id="ios-expr-display" class="ios-expr"></div>
-                    <div id="ios-main-display" class="ios-result">0</div>
-                </div>
-
-                <div id="ios-sci-grid" class="ios-sci-grid">
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('sq')">x²</button>
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('cube')">x³</button>
-                    <button id="ios-ac-btn-sci" class="ios-btn top-func" onclick="iosClear()">AC</button>
-                    <button class="ios-btn top-func" onclick="iosToggleSign()">±</button>
-                    <button class="ios-btn top-func" onclick="iosPercent()">%</button>
-                    <button class="ios-btn op" data-op="/" onclick="iosOperator('/')">÷</button>
-
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('sqrt')">√x</button>
-                    <button class="ios-btn sci-fn" onclick="iosOperator('^')">xʸ</button>
-                    <button class="ios-btn num" onclick="iosDigit('7')">7</button>
-                    <button class="ios-btn num" onclick="iosDigit('8')">8</button>
-                    <button class="ios-btn num" onclick="iosDigit('9')">9</button>
-                    <button class="ios-btn op" data-op="*" onclick="iosOperator('*')">×</button>
-
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('sin')">sin</button>
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('cos')">cos</button>
-                    <button class="ios-btn num" onclick="iosDigit('4')">4</button>
-                    <button class="ios-btn num" onclick="iosDigit('5')">5</button>
-                    <button class="ios-btn num" onclick="iosDigit('6')">6</button>
-                    <button class="ios-btn op" data-op="-" onclick="iosOperator('-')">−</button>
-
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('tan')">tan</button>
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('log')">log₁₀</button>
-                    <button class="ios-btn num" onclick="iosDigit('1')">1</button>
-                    <button class="ios-btn num" onclick="iosDigit('2')">2</button>
-                    <button class="ios-btn num" onclick="iosDigit('3')">3</button>
-                    <button class="ios-btn op" data-op="+" onclick="iosOperator('+')">+</button>
-
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('ln')">ln</button>
-                    <button class="ios-btn sci-fn" onclick="iosSciFunc('fact')">x!</button>
-                    <button class="ios-btn sci-fn" onclick="iosConstant('pi')">π</button>
-                    <button class="ios-btn num" onclick="iosDigit('0')">0</button>
-                    <button class="ios-btn num" onclick="iosDecimal()">.</button>
-                    <button class="ios-btn op" onclick="iosEquals()">=</button>
-                </div>
-            </div>
-
-            <!-- 單位換算器 -->
-            <div id="conv-panel" style="display: none;">
-                <div class="conv-box">
-                    <select id="conv-category" class="conv-select" onchange="updateConvUnits()">
-                        <option value="length">📏 長度換算 (公尺 / 公分 / 公里 / 英吋 / 英尺)</option>
-                        <option value="weight">⚖️ 重量換算 (公斤 / 公克 / 磅 / 台斤)</option>
-                        <option value="temp">🌡️ 溫度換算 (攝氏 °C / 華氏 °F / 克氏 K)</option>
-                        <option value="data">💾 數位容量 (MB / GB / TB / KB)</option>
-                    </select>
-
-                    <div class="conv-row">
-                        <input type="number" id="conv-val-from" class="conv-input" value="1" oninput="convertUnits('from')">
-                        <select id="conv-unit-from" class="conv-select" onchange="convertUnits('from')"></select>
+            <div class="ios18-calc">
+                <!-- 頂部控制列 -->
+                <div class="ios18-topbar">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span id="ios18-angle-badge" style="font-size: 12px; color: #8e8e93; padding-left: 6px;">Deg</span>
+                        <select id="ios18-conv-cat" class="ios18-cat-select" style="display: none;" onchange="updateIosConvUnits()">
+                            <option value="energy">⚡ 能量 (kWh / cal / J)</option>
+                            <option value="length">📏 長度 (m / cm / km / in)</option>
+                            <option value="weight">⚖️ 重量 (kg / g / lb / 台斤)</option>
+                            <option value="temp">🌡️ 溫度 (°C / °F / K)</option>
+                            <option value="data">💾 容量 (GB / MB / TB / KB)</option>
+                        </select>
                     </div>
-
-                    <button type="button" class="conv-swap-btn" onclick="swapConvUnits()" title="交換單位">
-                        <i class="fas fa-arrow-down-up-across-line"></i>
+                    <button type="button" id="ios18-conv-toggle" class="ios18-circle-icon-btn" onclick="toggleIosConvertMode()" title="切換單位換算模式">
+                        <i class="fas fa-calculator"></i>
                     </button>
+                </div>
 
-                    <div class="conv-row">
-                        <input type="number" id="conv-val-to" class="conv-input" oninput="convertUnits('to')">
-                        <select id="conv-unit-to" class="conv-select" onchange="convertUnits('from')"></select>
+                <!-- 雙模式顯示幕 -->
+                <div class="ios18-display-box">
+                    <!-- A. 純計算機顯示 -->
+                    <div id="ios18-pure-screen" class="ios18-pure-screen">
+                        <div id="ios18-expr" class="ios18-expr"></div>
+                        <div id="ios18-main-val" class="ios18-main-val">0</div>
                     </div>
+
+                    <!-- B. 整合單位換算顯示 (1:1 還原截圖) -->
+                    <div id="ios18-conv-screen" class="ios18-conv-screen">
+                        <div class="ios18-conv-row">
+                            <span id="ios18-conv-top-val" class="ios18-conv-num">0.</span>
+                            <select id="ios18-unit-from" class="ios18-unit-picker" onchange="recalcIosConversion()"></select>
+                        </div>
+                        <div class="ios18-divider-row">
+                            <button type="button" class="ios18-swap-icon" onclick="swapIosConvUnits()" title="交換單位">
+                                <i class="fas fa-arrow-up-long"></i><i class="fas fa-arrow-down-long"></i>
+                            </button>
+                            <div class="ios18-divider-line"></div>
+                        </div>
+                        <div class="ios18-conv-row">
+                            <span id="ios18-conv-bot-val" class="ios18-conv-num secondary">0</span>
+                            <select id="ios18-unit-to" class="ios18-unit-picker" onchange="recalcIosConversion()"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 上半部：6 欄 x 5 排科學按鍵 (完全對齊截圖) -->
+                <div class="ios18-sci-section">
+                    <button class="ios18-btn sci" onclick="ios18Paren('(')">(</button>
+                    <button class="ios18-btn sci" onclick="ios18Paren(')')">)</button>
+                    <button class="ios18-btn sci" onclick="ios18Mem('mc')">mc</button>
+                    <button class="ios18-btn sci" onclick="ios18Mem('m+')">m+</button>
+                    <button class="ios18-btn sci" onclick="ios18Mem('m-')">m-</button>
+                    <button class="ios18-btn sci" id="ios18-mr-btn" onclick="ios18Mem('mr')">mr</button>
+
+                    <button class="ios18-btn sci" id="ios18-2nd-btn" onclick="toggleIos2nd()">2ⁿᵈ</button>
+                    <button class="ios18-btn sci" onclick="ios18Unary('sq')">x²</button>
+                    <button class="ios18-btn sci" onclick="ios18Unary('cube')">x³</button>
+                    <button class="ios18-btn sci" onclick="ios18Binary('^')">xʸ</button>
+                    <button class="ios18-btn sci" id="ios18-exp-btn" onclick="ios18Unary('exp')">eˣ</button>
+                    <button class="ios18-btn sci" id="ios18-ten-btn" onclick="ios18Unary('tenpow')">10ˣ</button>
+
+                    <button class="ios18-btn sci" onclick="ios18Unary('inv')">¹/ₓ</button>
+                    <button class="ios18-btn sci" onclick="ios18Unary('sqrt')">²√x</button>
+                    <button class="ios18-btn sci" onclick="ios18Unary('cbrt')">³√x</button>
+                    <button class="ios18-btn sci" onclick="ios18Binary('yroot')">ʸ√x</button>
+                    <button class="ios18-btn sci" id="ios18-ln-btn" onclick="ios18Unary('ln')">ln</button>
+                    <button class="ios18-btn sci" id="ios18-log-btn" onclick="ios18Unary('log10')">log₁₀</button>
+
+                    <button class="ios18-btn sci" onclick="ios18Unary('fact')">x!</button>
+                    <button class="ios18-btn sci" id="ios18-sin-btn" onclick="ios18Unary('sin')">sin</button>
+                    <button class="ios18-btn sci" id="ios18-cos-btn" onclick="ios18Unary('cos')">cos</button>
+                    <button class="ios18-btn sci" id="ios18-tan-btn" onclick="ios18Unary('tan')">tan</button>
+                    <button class="ios18-btn sci" onclick="ios18Const('e')"><i>e</i></button>
+                    <button class="ios18-btn sci" onclick="ios18EE()">EE</button>
+
+                    <button class="ios18-btn sci" onclick="ios18Rand()">Rand</button>
+                    <button class="ios18-btn sci" id="ios18-sinh-btn" onclick="ios18Unary('sinh')">sinh</button>
+                    <button class="ios18-btn sci" id="ios18-cosh-btn" onclick="ios18Unary('cosh')">cosh</button>
+                    <button class="ios18-btn sci" id="ios18-tanh-btn" onclick="ios18Unary('tanh')">tanh</button>
+                    <button class="ios18-btn sci" onclick="ios18Const('pi')">π</button>
+                    <button class="ios18-btn sci" id="ios18-rad-btn" onclick="toggleIosRad()">Rad</button>
+                </div>
+
+                <!-- 下半部：4 欄 x 5 排標準按鍵 (完全對齊截圖) -->
+                <div class="ios18-main-section">
+                    <button class="ios18-btn top-fn" onclick="ios18Backspace()"><i class="fas fa-delete-left"></i></button>
+                    <button class="ios18-btn top-fn" id="ios18-ac-btn" onclick="ios18Clear()">AC</button>
+                    <button class="ios18-btn top-fn" onclick="ios18Percent()">%</button>
+                    <button class="ios18-btn op" data-op="/" onclick="ios18Binary('/')">÷</button>
+
+                    <button class="ios18-btn num" onclick="ios18Digit('7')">7</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('8')">8</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('9')">9</button>
+                    <button class="ios18-btn op" data-op="*" onclick="ios18Binary('*')">×</button>
+
+                    <button class="ios18-btn num" onclick="ios18Digit('4')">4</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('5')">5</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('6')">6</button>
+                    <button class="ios18-btn op" data-op="-" onclick="ios18Binary('-')">−</button>
+
+                    <button class="ios18-btn num" onclick="ios18Digit('1')">1</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('2')">2</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('3')">3</button>
+                    <button class="ios18-btn op" data-op="+" onclick="ios18Binary('+')">+</button>
+
+                    <button class="ios18-btn num" onclick="ios18ToggleSign()">⁺/₋</button>
+                    <button class="ios18-btn num" onclick="ios18Digit('0')">0</button>
+                    <button class="ios18-btn num" onclick="ios18Decimal()">.</button>
+                    <button class="ios18-btn op" onclick="ios18Equals()">=</button>
                 </div>
             </div>
         </div>
@@ -690,255 +851,34 @@
         }
 
         // =========================================================
-        // Apple iOS 科學計算機核心狀態機與邏輯
+        // iOS 18 原生科學計算機 + 單位換算 引擎
         // =========================================================
-        let iosState = {
+        let calc18 = {
             currentInput: '0',
             prevValue: null,
             operator: null,
-            waitingForSecondOperand: false,
+            waitingForSecond: false,
             justCalculated: false,
-            exprHistory: ''
+            exprHistory: '',
+            memory: 0,
+            is2nd: false,
+            isRad: false,
+            isConvertMode: false
         };
 
-        const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^' };
+        const op18Symbols = { '+': '+', '-': '−', '*': '×', '/': '÷', '^': '^', 'yroot': 'ʸ√' };
 
-        function formatIosNumber(numStr) {
-            if (numStr === '錯誤' || numStr === 'Infinity' || numStr === '-Infinity' || numStr === 'NaN') return '錯誤';
-            const str = String(numStr);
-            if (str.includes('e')) return str;
-            const parts = str.split('.');
-            const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            return parts.length > 1 ? `${intPart}.${parts[1]}` : intPart;
-        }
-
-        function updateIosDisplay() {
-            const mainEl = document.getElementById('ios-main-display');
-            const exprEl = document.getElementById('ios-expr-display');
-            const formatted = formatIosNumber(iosState.currentInput);
-            mainEl.textContent = formatted;
-
-            if (formatted.length > 12) mainEl.style.fontSize = '28px';
-            else if (formatted.length > 9) mainEl.style.fontSize = '36px';
-            else mainEl.style.fontSize = '46px';
-
-            exprEl.textContent = iosState.exprHistory;
-
-            const acLabel = (iosState.currentInput !== '0' && !iosState.justCalculated) ? 'C' : 'AC';
-            document.getElementById('ios-ac-btn-sci').textContent = acLabel;
-
-            document.querySelectorAll('.ios-btn.op').forEach(btn => {
-                if (iosState.waitingForSecondOperand && btn.dataset.op === iosState.operator) {
-                    btn.classList.add('active-op');
-                } else {
-                    btn.classList.remove('active-op');
-                }
-            });
-        }
-
-        function iosDigit(digit) {
-            if (iosState.currentInput === '錯誤') iosClear();
-            if (iosState.waitingForSecondOperand || iosState.justCalculated) {
-                iosState.currentInput = digit;
-                iosState.waitingForSecondOperand = false;
-                if (iosState.justCalculated) {
-                    iosState.exprHistory = '';
-                    iosState.justCalculated = false;
-                }
-            } else {
-                if (iosState.currentInput === '0') {
-                    iosState.currentInput = digit;
-                } else if (iosState.currentInput.replace(/[^0-9]/g, '').length < 15) {
-                    iosState.currentInput += digit;
-                }
-            }
-            updateIosDisplay();
-        }
-
-        function iosDecimal() {
-            if (iosState.currentInput === '錯誤') iosClear();
-            if (iosState.waitingForSecondOperand || iosState.justCalculated) {
-                iosState.currentInput = '0.';
-                iosState.waitingForSecondOperand = false;
-                if (iosState.justCalculated) {
-                    iosState.exprHistory = '';
-                    iosState.justCalculated = false;
-                }
-            } else if (!iosState.currentInput.includes('.')) {
-                iosState.currentInput += '.';
-            }
-            updateIosDisplay();
-        }
-
-        function iosClear() {
-            const isCMode = (iosState.currentInput !== '0' && !iosState.justCalculated);
-            if (isCMode) {
-                iosState.currentInput = '0';
-                if (iosState.operator !== null) {
-                    iosState.waitingForSecondOperand = true;
-                }
-            } else {
-                iosState.currentInput = '0';
-                iosState.prevValue = null;
-                iosState.operator = null;
-                iosState.waitingForSecondOperand = false;
-                iosState.justCalculated = false;
-                iosState.exprHistory = '';
-            }
-            updateIosDisplay();
-        }
-
-        function iosToggleSign() {
-            if (iosState.currentInput === '0' || iosState.currentInput === '錯誤') return;
-            if (iosState.currentInput.startsWith('-')) {
-                iosState.currentInput = iosState.currentInput.slice(1);
-            } else {
-                iosState.currentInput = '-' + iosState.currentInput;
-            }
-            updateIosDisplay();
-        }
-
-        function iosPercent() {
-            if (iosState.currentInput === '錯誤') return;
-            const val = parseFloat(iosState.currentInput);
-            if (!isNaN(val)) {
-                const res = parseFloat((val / 100).toPrecision(12));
-                iosState.currentInput = String(res);
-                updateIosDisplay();
-            }
-        }
-
-        function performBinaryCalc(a, b, op) {
-            let res = 0;
-            if (op === '+') res = a + b;
-            else if (op === '-') res = a - b;
-            else if (op === '*') res = a * b;
-            else if (op === '/') {
-                if (b === 0) return '錯誤';
-                res = a / b;
-            } else if (op === '^') {
-                res = Math.pow(a, b);
-            }
-            if (!isFinite(res) || isNaN(res)) return '錯誤';
-            return String(parseFloat(res.toPrecision(12)));
-        }
-
-        function iosOperator(nextOp) {
-            if (iosState.currentInput === '錯誤') return;
-            const inputValue = parseFloat(iosState.currentInput);
-
-            if (iosState.operator && iosState.waitingForSecondOperand) {
-                iosState.operator = nextOp;
-                iosState.exprHistory = `${formatIosNumber(iosState.prevValue)} ${opSymbols[nextOp]}`;
-                updateIosDisplay();
-                return;
-            }
-
-            if (iosState.prevValue === null) {
-                iosState.prevValue = inputValue;
-            } else if (iosState.operator) {
-                const result = performBinaryCalc(iosState.prevValue, inputValue, iosState.operator);
-                iosState.currentInput = result;
-                iosState.prevValue = result === '錯誤' ? null : parseFloat(result);
-            }
-
-            iosState.waitingForSecondOperand = true;
-            iosState.justCalculated = false;
-            iosState.operator = nextOp;
-            if (iosState.prevValue !== null) {
-                iosState.exprHistory = `${formatIosNumber(iosState.prevValue)} ${opSymbols[nextOp]}`;
-            }
-            updateIosDisplay();
-        }
-
-        function iosEquals() {
-            if (iosState.operator === null || iosState.waitingForSecondOperand || iosState.currentInput === '錯誤') return;
-            const secondOperand = parseFloat(iosState.currentInput);
-            const fullExpr = `${formatIosNumber(iosState.prevValue)} ${opSymbols[iosState.operator]} ${formatIosNumber(secondOperand)} =`;
-            const result = performBinaryCalc(iosState.prevValue, secondOperand, iosState.operator);
-
-            iosState.exprHistory = fullExpr;
-            iosState.currentInput = result;
-            iosState.prevValue = null;
-            iosState.operator = null;
-            iosState.waitingForSecondOperand = false;
-            iosState.justCalculated = true;
-            updateIosDisplay();
-        }
-
-        function iosConstant(type) {
-            if (type === 'pi') iosState.currentInput = String(parseFloat(Math.PI.toPrecision(12)));
-            else if (type === 'e') iosState.currentInput = String(parseFloat(Math.E.toPrecision(12)));
-            iosState.waitingForSecondOperand = false;
-            iosState.justCalculated = true;
-            updateIosDisplay();
-        }
-
-        function iosSciFunc(fn) {
-            if (iosState.currentInput === '錯誤') return;
-            const x = parseFloat(iosState.currentInput);
-            if (isNaN(x)) return;
-
-            let res;
-            let label = '';
-            const toRad = deg => deg * Math.PI / 180;
-
-            switch (fn) {
-                case 'sq': res = x * x; label = `(${formatIosNumber(x)})²`; break;
-                case 'cube': res = x * x * x; label = `(${formatIosNumber(x)})³`; break;
-                case 'sqrt': res = x < 0 ? NaN : Math.sqrt(x); label = `√(${formatIosNumber(x)})`; break;
-                case 'sin': res = Math.sin(toRad(x)); label = `sin(${formatIosNumber(x)}°)`; break;
-                case 'cos': res = Math.cos(toRad(x)); label = `cos(${formatIosNumber(x)}°)`; break;
-                case 'tan':
-                    if (Math.abs(x % 180) === 90) res = NaN;
-                    else res = Math.tan(toRad(x));
-                    label = `tan(${formatIosNumber(x)}°)`;
-                    break;
-                case 'log': res = x <= 0 ? NaN : Math.log10(x); label = `log(${formatIosNumber(x)})`; break;
-                case 'ln': res = x <= 0 ? NaN : Math.log(x); label = `ln(${formatIosNumber(x)})`; break;
-                case 'fact':
-                    if (x < 0 || !Number.isInteger(x) || x > 170) res = NaN;
-                    else {
-                        let f = 1;
-                        for (let i = 2; i <= x; i++) f *= i;
-                        res = f;
-                    }
-                    label = `${formatIosNumber(x)}!`;
-                    break;
-            }
-
-            if (!isFinite(res) || isNaN(res)) {
-                iosState.currentInput = '錯誤';
-            } else {
-                if (Math.abs(res) < 1e-12) res = 0;
-                iosState.currentInput = String(parseFloat(res.toPrecision(12)));
-            }
-            iosState.exprHistory = label;
-            iosState.justCalculated = true;
-            iosState.waitingForSecondOperand = false;
-            updateIosDisplay();
-        }
-
-        // --- 切換科學計算機 / 單位換算分頁 ---
-        function switchCalcMode(mode) {
-            const sciBtn = document.getElementById('mode-sci-btn');
-            const convBtn = document.getElementById('mode-conv-btn');
-
-            sciBtn.className = 'card-mode-btn' + (mode === 'sci' ? ' ios-active' : '');
-            convBtn.className = 'card-mode-btn' + (mode === 'conv' ? ' ios-active' : '');
-
-            document.getElementById('ios-calc-wrapper').style.display = mode === 'sci' ? 'block' : 'none';
-            document.getElementById('conv-panel').style.display = mode === 'conv' ? 'block' : 'none';
-        }
-
-        // --- 單位換算邏輯 ---
-        const unitData = {
+        const iosConvData = {
+            energy: {
+                units: { kWh: 'kWh', cal: 'cal', kcal: 'kcal', J: 'J', kJ: 'kJ' },
+                rates: { J: 1, kJ: 1000, cal: 4.184, kcal: 4184, kWh: 3600000 }
+            },
             length: {
-                units: { m: '公尺 (m)', cm: '公分 (cm)', km: '公里 (km)', mm: '毫米 (mm)', inch: '英吋 (in)', ft: '英尺 (ft)' },
+                units: { m: 'm', cm: 'cm', km: 'km', mm: 'mm', inch: 'in', ft: 'ft' },
                 rates: { m: 1, cm: 0.01, km: 1000, mm: 0.001, inch: 0.0254, ft: 0.3048 }
             },
             weight: {
-                units: { kg: '公斤 (kg)', g: '公克 (g)', lb: '磅 (lb)', oz: '盎司 (oz)', tjin: '台斤' },
+                units: { kg: 'kg', g: 'g', lb: 'lb', oz: 'oz', tjin: '台斤' },
                 rates: { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.0283495, tjin: 0.6 }
             },
             data: {
@@ -946,70 +886,408 @@
                 rates: { KB: 1, MB: 1024, GB: 1048576, TB: 1073741824 }
             },
             temp: {
-                units: { C: '攝氏 (°C)', F: '華氏 (°F)', K: '克氏 (K)' }
+                units: { C: '°C', F: '°F', K: 'K' }
             }
         };
 
-        function updateConvUnits() {
-            const cat = document.getElementById('conv-category').value;
-            const fromSelect = document.getElementById('conv-unit-from');
-            const toSelect = document.getElementById('conv-unit-to');
-            fromSelect.innerHTML = '';
-            toSelect.innerHTML = '';
+        function format18Number(numStr, trailingDot = false) {
+            if (numStr === '錯誤' || numStr === 'Infinity' || numStr === '-Infinity' || numStr === 'NaN') return '錯誤';
+            const str = String(numStr);
+            if (str.includes('e')) return str;
+            const hasDot = str.endsWith('.');
+            const parts = str.split('.');
+            const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            if (parts.length > 1 && parts[1] !== '') return `${intPart}.${parts[1]}`;
+            if (hasDot || trailingDot) return `${intPart}.`;
+            return intPart;
+        }
 
-            const units = unitData[cat].units;
-            const keys = Object.keys(units);
-            keys.forEach(key => {
-                fromSelect.add(new Option(units[key], key));
-                toSelect.add(new Option(units[key], key));
+        function update18Display() {
+            const formatted = format18Number(calc18.currentInput);
+            const mainEl = document.getElementById('ios18-main-val');
+            const exprEl = document.getElementById('ios18-expr');
+
+            mainEl.textContent = formatted;
+            if (formatted.length > 13) mainEl.style.fontSize = '26px';
+            else if (formatted.length > 10) mainEl.style.fontSize = '34px';
+            else mainEl.style.fontSize = '46px';
+
+            exprEl.textContent = calc18.exprHistory;
+
+            // AC / C 狀態切換
+            const acBtn = document.getElementById('ios18-ac-btn');
+            acBtn.textContent = (calc18.currentInput !== '0' && !calc18.justCalculated) ? 'C' : 'AC';
+
+            // 運算符反白高亮
+            document.querySelectorAll('.ios18-btn.op').forEach(btn => {
+                if (calc18.waitingForSecond && btn.dataset.op === calc18.operator) {
+                    btn.classList.add('active-op');
+                } else {
+                    btn.classList.remove('active-op');
+                }
             });
-            if (keys.length > 1) toSelect.selectedIndex = 1;
-            convertUnits('from');
+
+            // 若處於單位換算整合模式，同步更新上下兩行
+            if (calc18.isConvertMode) {
+                const topEl = document.getElementById('ios18-conv-top-val');
+                topEl.textContent = format18Number(calc18.currentInput, calc18.currentInput === '0');
+                recalcIosConversion();
+            }
         }
 
-        function swapConvUnits() {
-            const fromSelect = document.getElementById('conv-unit-from');
-            const toSelect = document.getElementById('conv-unit-to');
-            const temp = fromSelect.value;
-            fromSelect.value = toSelect.value;
-            toSelect.value = temp;
-            convertUnits('from');
+        function toggleIosConvertMode() {
+            calc18.isConvertMode = !calc18.isConvertMode;
+            const toggleBtn = document.getElementById('ios18-conv-toggle');
+            const catSelect = document.getElementById('ios18-conv-cat');
+            const pureScreen = document.getElementById('ios18-pure-screen');
+            const convScreen = document.getElementById('ios18-conv-screen');
+
+            toggleBtn.classList.toggle('conv-on', calc18.isConvertMode);
+            catSelect.style.display = calc18.isConvertMode ? 'inline-block' : 'none';
+            pureScreen.style.display = calc18.isConvertMode ? 'none' : 'flex';
+            convScreen.style.display = calc18.isConvertMode ? 'flex' : 'none';
+
+            if (calc18.isConvertMode) {
+                update18Display();
+            }
         }
 
-        function convertUnits(direction) {
-            const cat = document.getElementById('conv-category').value;
-            const fromUnit = document.getElementById('conv-unit-from').value;
-            const toUnit = document.getElementById('conv-unit-to').value;
-            const fromInput = document.getElementById('conv-val-from');
-            const toInput = document.getElementById('conv-val-to');
+        function updateIosConvUnits() {
+            const cat = document.getElementById('ios18-conv-cat').value;
+            const fromSel = document.getElementById('ios18-unit-from');
+            const toSel = document.getElementById('ios18-unit-to');
+            fromSel.innerHTML = '';
+            toSel.innerHTML = '';
 
-            const sourceInput = direction === 'from' ? fromInput : toInput;
-            const targetInput = direction === 'from' ? toInput : fromInput;
-            const srcUnit = direction === 'from' ? fromUnit : toUnit;
-            const dstUnit = direction === 'from' ? toUnit : fromUnit;
+            const units = iosConvData[cat].units;
+            const keys = Object.keys(units);
+            keys.forEach(k => {
+                fromSel.add(new Option(`${units[k]} ⌄`, k));
+                toSel.add(new Option(`${units[k]} ⌄`, k));
+            });
+            if (keys.length > 1) toSel.selectedIndex = 1;
+            recalcIosConversion();
+        }
 
-            const val = parseFloat(sourceInput.value);
+        function swapIosConvUnits() {
+            const fromSel = document.getElementById('ios18-unit-from');
+            const toSel = document.getElementById('ios18-unit-to');
+            const tmp = fromSel.value;
+            fromSel.value = toSel.value;
+            toSel.value = tmp;
+            recalcIosConversion();
+        }
+
+        function recalcIosConversion() {
+            const cat = document.getElementById('ios18-conv-cat').value;
+            const fromU = document.getElementById('ios18-unit-from').value;
+            const toU = document.getElementById('ios18-unit-to').value;
+            const botEl = document.getElementById('ios18-conv-bot-val');
+
+            const val = parseFloat(calc18.currentInput);
             if (isNaN(val)) {
-                targetInput.value = '';
+                botEl.textContent = '錯誤';
                 return;
             }
 
-            let result = 0;
+            let res = 0;
             if (cat === 'temp') {
-                let celsius = val;
-                if (srcUnit === 'F') celsius = (val - 32) * 5 / 9;
-                else if (srcUnit === 'K') celsius = val - 273.15;
+                let c = val;
+                if (fromU === 'F') c = (val - 32) * 5 / 9;
+                else if (fromU === 'K') c = val - 273.15;
 
-                if (dstUnit === 'C') result = celsius;
-                else if (dstUnit === 'F') result = celsius * 9 / 5 + 32;
-                else if (dstUnit === 'K') result = celsius + 273.15;
+                if (toU === 'C') res = c;
+                else if (toU === 'F') res = c * 9 / 5 + 32;
+                else if (toU === 'K') res = c + 273.15;
             } else {
-                const rates = unitData[cat].rates;
-                const baseVal = val * rates[srcUnit];
-                result = baseVal / rates[dstUnit];
+                const rates = iosConvData[cat].rates;
+                res = (val * rates[fromU]) / rates[toU];
             }
 
-            targetInput.value = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
+            const cleanRes = Number.isInteger(res) ? String(res) : String(parseFloat(res.toPrecision(10)));
+            botEl.textContent = format18Number(cleanRes);
+        }
+
+        function ios18Digit(d) {
+            if (calc18.currentInput === '錯誤') ios18Clear();
+            if (calc18.waitingForSecond || calc18.justCalculated) {
+                calc18.currentInput = d;
+                calc18.waitingForSecond = false;
+                if (calc18.justCalculated) {
+                    calc18.exprHistory = '';
+                    calc18.justCalculated = false;
+                }
+            } else {
+                if (calc18.currentInput === '0') calc18.currentInput = d;
+                else if (calc18.currentInput.replace(/[^0-9]/g, '').length < 15) calc18.currentInput += d;
+            }
+            update18Display();
+        }
+
+        function ios18Decimal() {
+            if (calc18.currentInput === '錯誤') ios18Clear();
+            if (calc18.waitingForSecond || calc18.justCalculated) {
+                calc18.currentInput = '0.';
+                calc18.waitingForSecond = false;
+                if (calc18.justCalculated) {
+                    calc18.exprHistory = '';
+                    calc18.justCalculated = false;
+                }
+            } else if (!calc18.currentInput.includes('.')) {
+                calc18.currentInput += '.';
+            }
+            update18Display();
+        }
+
+        function ios18Backspace() {
+            if (calc18.currentInput === '錯誤' || calc18.justCalculated) {
+                ios18Clear();
+                return;
+            }
+            if (calc18.waitingForSecond) return;
+            if (calc18.currentInput.length <= 1 || (calc18.currentInput.length === 2 && calc18.currentInput.startsWith('-'))) {
+                calc18.currentInput = '0';
+            } else {
+                calc18.currentInput = calc18.currentInput.slice(0, -1);
+            }
+            update18Display();
+        }
+
+        function ios18Clear() {
+            const isC = (calc18.currentInput !== '0' && !calc18.justCalculated);
+            if (isC) {
+                calc18.currentInput = '0';
+                if (calc18.operator !== null) calc18.waitingForSecond = true;
+            } else {
+                calc18.currentInput = '0';
+                calc18.prevValue = null;
+                calc18.operator = null;
+                calc18.waitingForSecond = false;
+                calc18.justCalculated = false;
+                calc18.exprHistory = '';
+            }
+            update18Display();
+        }
+
+        function ios18ToggleSign() {
+            if (calc18.currentInput === '0' || calc18.currentInput === '錯誤') return;
+            calc18.currentInput = calc18.currentInput.startsWith('-')
+                ? calc18.currentInput.slice(1)
+                : '-' + calc18.currentInput;
+            update18Display();
+        }
+
+        function ios18Percent() {
+            if (calc18.currentInput === '錯誤') return;
+            const v = parseFloat(calc18.currentInput);
+            if (!isNaN(v)) {
+                calc18.currentInput = String(parseFloat((v / 100).toPrecision(12)));
+                update18Display();
+            }
+        }
+
+        function ios18EE() {
+            if (calc18.currentInput === '錯誤') return;
+            if (!calc18.currentInput.includes('e')) {
+                calc18.currentInput += 'e+0';
+                update18Display();
+            }
+        }
+
+        function ios18Paren(p) {
+            if (p === '(') {
+                calc18.exprHistory += '(';
+            } else {
+                calc18.exprHistory += `${format18Number(calc18.currentInput)})`;
+            }
+            update18Display();
+        }
+
+        function exec18Binary(a, b, op) {
+            let r = 0;
+            if (op === '+') r = a + b;
+            else if (op === '-') r = a - b;
+            else if (op === '*') r = a * b;
+            else if (op === '/') {
+                if (b === 0) return '錯誤';
+                r = a / b;
+            } else if (op === '^') r = Math.pow(a, b);
+            else if (op === 'yroot') {
+                if (b === 0) return '錯誤';
+                r = Math.pow(a, 1 / b);
+            }
+            if (!isFinite(r) || isNaN(r)) return '錯誤';
+            return String(parseFloat(r.toPrecision(12)));
+        }
+
+        function ios18Binary(nextOp) {
+            if (calc18.currentInput === '錯誤') return;
+            const val = parseFloat(calc18.currentInput);
+
+            if (calc18.operator && calc18.waitingForSecond) {
+                calc18.operator = nextOp;
+                calc18.exprHistory = `${format18Number(calc18.prevValue)} ${op18Symbols[nextOp]}`;
+                update18Display();
+                return;
+            }
+
+            if (calc18.prevValue === null) {
+                calc18.prevValue = val;
+            } else if (calc18.operator) {
+                const res = exec18Binary(calc18.prevValue, val, calc18.operator);
+                calc18.currentInput = res;
+                calc18.prevValue = res === '錯誤' ? null : parseFloat(res);
+            }
+
+            calc18.waitingForSecond = true;
+            calc18.justCalculated = false;
+            calc18.operator = nextOp;
+            if (calc18.prevValue !== null) {
+                calc18.exprHistory = `${format18Number(calc18.prevValue)} ${op18Symbols[nextOp]}`;
+            }
+            update18Display();
+        }
+
+        function ios18Equals() {
+            if (calc18.operator === null || calc18.waitingForSecond || calc18.currentInput === '錯誤') return;
+            const secondVal = parseFloat(calc18.currentInput);
+            const fullExpr = `${format18Number(calc18.prevValue)} ${op18Symbols[calc18.operator]} ${format18Number(secondVal)} =`;
+            const res = exec18Binary(calc18.prevValue, secondVal, calc18.operator);
+
+            calc18.exprHistory = fullExpr;
+            calc18.currentInput = res;
+            calc18.prevValue = null;
+            calc18.operator = null;
+            calc18.waitingForSecond = false;
+            calc18.justCalculated = true;
+            update18Display();
+        }
+
+        function ios18Const(type) {
+            if (type === 'pi') calc18.currentInput = String(parseFloat(Math.PI.toPrecision(12)));
+            else if (type === 'e') calc18.currentInput = String(parseFloat(Math.E.toPrecision(12)));
+            calc18.waitingForSecond = false;
+            calc18.justCalculated = true;
+            update18Display();
+        }
+
+        function ios18Rand() {
+            calc18.currentInput = String(parseFloat(Math.random().toPrecision(10)));
+            calc18.waitingForSecond = false;
+            calc18.justCalculated = true;
+            update18Display();
+        }
+
+        function ios18Mem(action) {
+            const val = parseFloat(calc18.currentInput) || 0;
+            const mrBtn = document.getElementById('ios18-mr-btn');
+            if (action === 'mc') {
+                calc18.memory = 0;
+                mrBtn.classList.remove('active-toggle');
+            } else if (action === 'm+') {
+                calc18.memory += val;
+                mrBtn.classList.add('active-toggle');
+            } else if (action === 'm-') {
+                calc18.memory -= val;
+                mrBtn.classList.add('active-toggle');
+            } else if (action === 'mr') {
+                calc18.currentInput = String(parseFloat(calc18.memory.toPrecision(12)));
+                calc18.justCalculated = true;
+                update18Display();
+            }
+        }
+
+        function toggleIos2nd() {
+            calc18.is2nd = !calc18.is2nd;
+            document.getElementById('ios18-2nd-btn').classList.toggle('active-toggle', calc18.is2nd);
+            document.getElementById('ios18-sin-btn').textContent = calc18.is2nd ? 'sin⁻¹' : 'sin';
+            document.getElementById('ios18-cos-btn').textContent = calc18.is2nd ? 'cos⁻¹' : 'cos';
+            document.getElementById('ios18-tan-btn').textContent = calc18.is2nd ? 'tan⁻¹' : 'tan';
+            document.getElementById('ios18-sinh-btn').textContent = calc18.is2nd ? 'sinh⁻¹' : 'sinh';
+            document.getElementById('ios18-cosh-btn').textContent = calc18.is2nd ? 'cosh⁻¹' : 'cosh';
+            document.getElementById('ios18-tanh-btn').textContent = calc18.is2nd ? 'tanh⁻¹' : 'tanh';
+            document.getElementById('ios18-exp-btn').textContent = calc18.is2nd ? 'yˣ' : 'eˣ';
+            document.getElementById('ios18-ten-btn').textContent = calc18.is2nd ? '2ˣ' : '10ˣ';
+            document.getElementById('ios18-ln-btn').textContent = calc18.is2nd ? 'logᵧ' : 'ln';
+            document.getElementById('ios18-log-btn').textContent = calc18.is2nd ? 'log₂' : 'log₁₀';
+        }
+
+        function toggleIosRad() {
+            calc18.isRad = !calc18.isRad;
+            document.getElementById('ios18-rad-btn').textContent = calc18.isRad ? 'Deg' : 'Rad';
+            document.getElementById('ios18-angle-badge').textContent = calc18.isRad ? 'Rad' : 'Deg';
+        }
+
+        function ios18Unary(fn) {
+            if (calc18.currentInput === '錯誤') return;
+            const x = parseFloat(calc18.currentInput);
+            if (isNaN(x)) return;
+
+            const toRad = v => calc18.isRad ? v : (v * Math.PI / 180);
+            const fromRad = v => calc18.isRad ? v : (v * 180 / Math.PI);
+            let res = NaN;
+            let label = '';
+
+            switch (fn) {
+                case 'sq': res = x * x; label = `(${format18Number(x)})²`; break;
+                case 'cube': res = x * x * x; label = `(${format18Number(x)})³`; break;
+                case 'exp':
+                    if (calc18.is2nd) { ios18Binary('^'); return; }
+                    res = Math.exp(x); label = `e^(${format18Number(x)})`; break;
+                case 'tenpow':
+                    res = calc18.is2nd ? Math.pow(2, x) : Math.pow(10, x);
+                    label = calc18.is2nd ? `2^(${format18Number(x)})` : `10^(${format18Number(x)})`;
+                    break;
+                case 'inv': res = x === 0 ? NaN : 1 / x; label = `1/(${format18Number(x)})`; break;
+                case 'sqrt': res = x < 0 ? NaN : Math.sqrt(x); label = `√(${format18Number(x)})`; break;
+                case 'cbrt': res = Math.cbrt(x); label = `³√(${format18Number(x)})`; break;
+                case 'ln': res = x <= 0 ? NaN : Math.log(x); label = `ln(${format18Number(x)})`; break;
+                case 'log10':
+                    res = x <= 0 ? NaN : (calc18.is2nd ? Math.log2(x) : Math.log10(x));
+                    label = calc18.is2nd ? `log₂(${format18Number(x)})` : `log₁₀(${format18Number(x)})`;
+                    break;
+                case 'fact':
+                    if (x < 0 || !Number.isInteger(x) || x > 170) res = NaN;
+                    else { let f = 1; for (let i = 2; i <= x; i++) f *= i; res = f; }
+                    label = `${format18Number(x)}!`;
+                    break;
+                case 'sin':
+                    res = calc18.is2nd ? fromRad(Math.asin(x)) : Math.sin(toRad(x));
+                    label = calc18.is2nd ? `sin⁻¹(${format18Number(x)})` : `sin(${format18Number(x)})`;
+                    break;
+                case 'cos':
+                    res = calc18.is2nd ? fromRad(Math.acos(x)) : Math.cos(toRad(x));
+                    label = calc18.is2nd ? `cos⁻¹(${format18Number(x)})` : `cos(${format18Number(x)})`;
+                    break;
+                case 'tan':
+                    if (!calc18.is2nd && !calc18.isRad && Math.abs(x % 180) === 90) res = NaN;
+                    else res = calc18.is2nd ? fromRad(Math.atan(x)) : Math.tan(toRad(x));
+                    label = calc18.is2nd ? `tan⁻¹(${format18Number(x)})` : `tan(${format18Number(x)})`;
+                    break;
+                case 'sinh':
+                    res = calc18.is2nd ? Math.asinh(x) : Math.sinh(x);
+                    label = calc18.is2nd ? `sinh⁻¹(${format18Number(x)})` : `sinh(${format18Number(x)})`;
+                    break;
+                case 'cosh':
+                    res = calc18.is2nd ? Math.acosh(x) : Math.cosh(x);
+                    label = calc18.is2nd ? `cosh⁻¹(${format18Number(x)})` : `cosh(${format18Number(x)})`;
+                    break;
+                case 'tanh':
+                    res = calc18.is2nd ? Math.atanh(x) : Math.tanh(x);
+                    label = calc18.is2nd ? `tanh⁻¹(${format18Number(x)})` : `tanh(${format18Number(x)})`;
+                    break;
+            }
+
+            if (!isFinite(res) || isNaN(res)) {
+                calc18.currentInput = '錯誤';
+            } else {
+                if (Math.abs(res) < 1e-12) res = 0;
+                calc18.currentInput = String(parseFloat(res.toPrecision(12)));
+            }
+            calc18.exprHistory = label;
+            calc18.justCalculated = true;
+            calc18.waitingForSecond = false;
+            update18Display();
         }
 
         // --- 計時器與碼錶邏輯 ---
@@ -1477,7 +1755,7 @@
         window.onload = function() {
             initSearchDatabase();
             initQuickNote();
-            updateConvUnits();
+            updateIosConvUnits();
 
             // 延遲 3 秒後載入雷達圖 iframe 與所有日曆 iframe
             setTimeout(() => {
