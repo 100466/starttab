@@ -116,6 +116,173 @@
         }
 
         /* =========================================================
+           最高級別啟動提醒彈窗 (Top-Level Alert Modal)
+           ========================================================= */
+        .startup-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .startup-modal-overlay.active {
+            display: flex;
+            animation: modalFadeIn 0.25s ease-out;
+        }
+        .startup-modal-box {
+            background: rgba(24, 26, 30, 0.96);
+            border: 1px solid rgba(0, 210, 255, 0.45);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 210, 255, 0.25);
+            border-radius: 24px;
+            max-width: 500px;
+            width: 100%;
+            padding: 26px;
+            text-align: left;
+            position: relative;
+            animation: modalPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .startup-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .startup-modal-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .startup-modal-title i {
+            color: var(--keep-yellow);
+            font-size: 21px;
+        }
+        .startup-modal-close-x {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: #aaa;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .startup-modal-close-x:hover {
+            background: rgba(255, 71, 87, 0.25);
+            color: #ff4757;
+        }
+        .startup-modal-body {
+            max-height: 55vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding-right: 4px;
+        }
+        .startup-modal-body::-webkit-scrollbar { width: 5px; }
+        .startup-modal-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+        .alert-section-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 14px 16px;
+            border-left: 4px solid var(--accent-blue);
+        }
+        .alert-section-card.cal-alert {
+            border-left-color: var(--calendar-green);
+            background: rgba(52, 168, 83, 0.08);
+        }
+        .alert-section-card.note-alert {
+            border-left-color: var(--keep-yellow);
+            background: rgba(251, 188, 4, 0.08);
+        }
+        .alert-section-tag {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .alert-section-card.cal-alert .alert-section-tag { color: #5cd67d; }
+        .alert-section-card.note-alert .alert-section-tag { color: var(--keep-yellow); }
+
+        .alert-section-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #f1f2f6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 0;
+        }
+        .alert-cal-item {
+            padding: 6px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+            font-size: 14px;
+            color: #f1f2f6;
+        }
+        .alert-cal-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .alert-cal-date-badge {
+            display: inline-block;
+            background: rgba(52, 168, 83, 0.25);
+            color: #7bed9f;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-right: 8px;
+        }
+
+        .startup-modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+        .modal-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .modal-btn-jump {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .modal-btn-jump:hover {
+            background: rgba(0, 210, 255, 0.2);
+            border-color: var(--accent-blue);
+        }
+        .modal-btn-confirm {
+            background: var(--accent-blue);
+            color: #000000;
+        }
+        .modal-btn-confirm:hover {
+            filter: brightness(1.12);
+        }
+
+        @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalPopIn { from { opacity: 0; transform: scale(0.92) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        /* =========================================================
            無限延伸模組化圖卡網格 (Infinite Extensible Card Grid)
            ========================================================= */
         .dashboard-grid {
@@ -689,6 +856,26 @@
 </head>
 <body>
 
+    <!-- 最高級別啟動提醒彈窗 (z-index: 99999) -->
+    <div id="startup-alert-modal" class="startup-modal-overlay" onclick="if(event.target===this) closeStartupAlert()">
+        <div class="startup-modal-box">
+            <div class="startup-modal-header">
+                <div class="startup-modal-title">
+                    <i class="fas fa-bell"></i>
+                    <span>待辦與行程提醒</span>
+                </div>
+                <button type="button" class="startup-modal-close-x" onclick="closeStartupAlert()" title="關閉">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="startup-alert-body" class="startup-modal-body"></div>
+            <div class="startup-modal-footer">
+                <button type="button" id="modal-jump-btn" class="modal-btn modal-btn-jump" onclick="jumpFromStartupAlert()">前往查看</button>
+                <button type="button" class="modal-btn modal-btn-confirm" onclick="closeStartupAlert()">我知道了</button>
+            </div>
+        </div>
+    </div>
+
     <div class="clock-container">
         <div id="digital-clock">00:00:00</div>
         <div id="date-display">正在獲取日期...</div>
@@ -1045,6 +1232,100 @@
         }
 
         // =========================================================
+        // 開啟時最高級別提醒彈窗邏輯 (檢查行事曆與便條紙)
+        // =========================================================
+        let startupJumpTargetCard = 'card-note';
+
+        function escapeHtmlText(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function checkAndShowStartupAlert() {
+            const noteContent = (localStorage.getItem('dashboard_quick_note') || '').trim();
+            const calMemos = getStdCalMemos();
+            const customCalUrl = (localStorage.getItem('dashboard_custom_calendar_url') || '').trim();
+
+            const now = new Date();
+            const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+            // 整理今天與未來的行事曆備忘（按日期排序）
+            const calEntries = Object.keys(calMemos)
+                .filter(dateKey => calMemos[dateKey] && calMemos[dateKey].trim() !== '' && dateKey >= todayKey)
+                .sort()
+                .map(dateKey => ({
+                    dateKey,
+                    isToday: dateKey === todayKey,
+                    text: calMemos[dateKey].trim()
+                }));
+
+            const hasCalAlert = calEntries.length > 0 || customCalUrl !== '';
+            const hasNoteAlert = noteContent.length > 0;
+
+            // 若行事曆與便條紙都沒有東西，則不跳出彈窗
+            if (!hasCalAlert && !hasNoteAlert) return;
+
+            const bodyEl = document.getElementById('startup-alert-body');
+            bodyEl.innerHTML = '';
+
+            if (hasCalAlert) {
+                const calCard = document.createElement('div');
+                calCard.className = 'alert-section-card cal-alert';
+
+                let itemsHtml = '';
+                calEntries.forEach(entry => {
+                    const label = entry.isToday ? `今天 (${entry.dateKey})` : entry.dateKey;
+                    itemsHtml += `<div class="alert-cal-item"><span class="alert-cal-date-badge">${escapeHtmlText(label)}</span>${escapeHtmlText(entry.text)}</div>`;
+                });
+                if (customCalUrl) {
+                    itemsHtml += `<div class="alert-cal-item"><span class="alert-cal-date-badge">自訂日曆</span>已綁定外部行事曆網址</div>`;
+                }
+
+                calCard.innerHTML = `
+                    <div class="alert-section-tag">
+                        <span><i class="far fa-calendar-check"></i> 行事曆行程提醒</span>
+                    </div>
+                    <div>${itemsHtml}</div>
+                `;
+                bodyEl.appendChild(calCard);
+                startupJumpTargetCard = 'card-calendar';
+            }
+
+            if (hasNoteAlert) {
+                const noteCard = document.createElement('div');
+                noteCard.className = 'alert-section-card note-alert';
+                noteCard.innerHTML = `
+                    <div class="alert-section-tag">
+                        <span><i class="fas fa-sticky-note"></i> 快速便條紙內容</span>
+                    </div>
+                    <p class="alert-section-content">${escapeHtmlText(noteContent)}</p>
+                `;
+                bodyEl.appendChild(noteCard);
+                if (!hasCalAlert) startupJumpTargetCard = 'card-note';
+            }
+
+            document.getElementById('startup-alert-modal').classList.add('active');
+        }
+
+        function closeStartupAlert() {
+            document.getElementById('startup-alert-modal').classList.remove('active');
+        }
+
+        function jumpFromStartupAlert() {
+            closeStartupAlert();
+            scrollToCard(startupJumpTargetCard);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('startup-alert-modal').classList.contains('active')) {
+                closeStartupAlert();
+            }
+        });
+
+        // =========================================================
         // 個人智慧日曆：標準月曆 + 空白自訂網址雙模式
         // =========================================================
         let stdCalYear = new Date().getFullYear();
@@ -1090,7 +1371,6 @@
             const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
             const memos = getStdCalMemos();
 
-            // 上個月補齊空格
             for (let i = firstDayOfMonth - 1; i >= 0; i--) {
                 const dayNum = prevMonthDays - i;
                 const cell = document.createElement('div');
@@ -1099,7 +1379,6 @@
                 daysContainer.appendChild(cell);
             }
 
-            // 本月日期
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateObj = new Date(stdCalYear, stdCalMonth, d);
                 const dow = dateObj.getDay();
@@ -1126,7 +1405,6 @@
                 daysContainer.appendChild(cell);
             }
 
-            // 下個月補齊 42 格 (6 週)
             const totalCells = firstDayOfMonth + daysInMonth;
             const remainingCells = (totalCells <= 35 ? 35 : 42) - totalCells;
             for (let n = 1; n <= remainingCells; n++) {
@@ -1233,13 +1511,11 @@
         }
 
         function initCalendars() {
-            // 初始化標準月曆並預設選取今天
             const now = new Date();
             stdCalYear = now.getFullYear();
             stdCalMonth = now.getMonth();
             selectStdDate(formatDateKey(stdCalYear, stdCalMonth, now.getDate()));
 
-            // 初始化自訂網址日曆
             const savedUrl = localStorage.getItem('dashboard_custom_calendar_url') || '';
             document.getElementById('custom-calendar-url').value = savedUrl;
             renderCustomCalendar(savedUrl);
@@ -2187,6 +2463,7 @@
             initQuickNote();
             updateIosConvUnits();
             initCalendars();
+            checkAndShowStartupAlert();
 
             // 延遲 3 秒後載入雷達圖 iframe
             setTimeout(() => {
