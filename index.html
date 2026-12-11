@@ -851,6 +851,133 @@
         }
         .note-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: var(--accent-blue); color: white; }
         .note-btn.danger:hover { background: rgba(255, 71, 87, 0.25); border-color: #ff4757; color: #ff4757; }
+
+        /* =========================================================
+           2048 小遊戲圖卡樣式
+           ========================================================= */
+        .g2048-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .g2048-scores {
+            display: flex;
+            gap: 8px;
+        }
+        .g2048-score-box {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 6px 14px;
+            min-width: 68px;
+        }
+        .g2048-score-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+        }
+        .g2048-score-val {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+        .g2048-new-btn {
+            background: linear-gradient(135deg, #edc22e, #f59563);
+            border: none;
+            border-radius: 10px;
+            color: #121212;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .g2048-new-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .g2048-board-wrap {
+            position: relative;
+            background: rgba(20, 22, 26, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 10px;
+            max-width: 340px;
+            margin: 0 auto;
+            touch-action: none;
+            user-select: none;
+        }
+        .g2048-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+        }
+        .g2048-cell {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 26px;
+            color: #f9f6f2;
+            transition: background-color 0.12s ease, transform 0.12s ease;
+        }
+        .g2048-cell.pop {
+            animation: tilePop 0.18s ease-out;
+        }
+        @keyframes tilePop {
+            0% { transform: scale(0.75); }
+            65% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* 經典 2048 方塊配色 */
+        .tile-2    { background: #eee4da; color: #776e65; }
+        .tile-4    { background: #ede0c8; color: #776e65; }
+        .tile-8    { background: #f2b179; color: #f9f6f2; }
+        .tile-16   { background: #f59563; color: #f9f6f2; }
+        .tile-32   { background: #f67c5f; color: #f9f6f2; }
+        .tile-64   { background: #f65e3b; color: #f9f6f2; }
+        .tile-128  { background: #edcf72; color: #f9f6f2; font-size: 22px; box-shadow: 0 0 12px rgba(237, 207, 114, 0.4); }
+        .tile-256  { background: #edcc61; color: #f9f6f2; font-size: 22px; box-shadow: 0 0 15px rgba(237, 204, 97, 0.5); }
+        .tile-512  { background: #edc850; color: #f9f6f2; font-size: 22px; box-shadow: 0 0 18px rgba(237, 200, 80, 0.6); }
+        .tile-1024 { background: #edc53f; color: #f9f6f2; font-size: 18px; box-shadow: 0 0 22px rgba(237, 197, 63, 0.7); }
+        .tile-2048 { background: #edc22e; color: #ffffff; font-size: 18px; box-shadow: 0 0 28px rgba(237, 194, 46, 0.9); }
+        .tile-super{ background: #00d2ff; color: #000000; font-size: 16px; box-shadow: 0 0 28px rgba(0, 210, 255, 0.85); }
+
+        .g2048-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 18, 22, 0.86);
+            backdrop-filter: blur(4px);
+            border-radius: 12px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 5;
+        }
+        .g2048-overlay.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+        .g2048-overlay-msg {
+            font-size: 24px;
+            font-weight: bold;
+            color: #edc22e;
+        }
+        .g2048-hint {
+            margin-top: 12px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
         
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
@@ -929,6 +1056,7 @@
         <div class="dropdown">
             <button class="dropbtn"><i class="fas fa-gamepad"></i> 休閒娛樂</button>
             <div class="dropdown-content">
+                <button onclick="scrollToCard('card-2048')"><i class="fas fa-th-large" style="color: #edc22e;"></i> 2048 益智小遊戲</button>
                 <button onclick="smartRedirect('https://www.youtube.com/', 'youtube://')"><i class="fab fa-youtube" style="color: #FF0000;"></i> YouTube App</button>
                 <a href="https://www.playdeltaforce.com/events/hq/zh-tw/index.html" target="_self"><i class="fas fa-shield-halved" style="color: #00d2ff;"></i> 三角洲行動</a>
                 <a href="https://deadshot.io/" target="_self"><i class="fas fa-crosshairs" style="color: #ff4757;"></i> Deadshot.io 射擊</a>
@@ -1213,6 +1341,36 @@
                     <button class="ios18-btn op" onclick="ios18Equals()">=</button>
                 </div>
             </div>
+        </div>
+
+        <!-- 圖卡 7：2048 益智小遊戲 -->
+        <div class="content-card" id="card-2048" tabindex="0">
+            <h3><i class="fas fa-th-large" style="color: #edc22e;"></i> 2048 益智小遊戲</h3>
+            <div class="g2048-header">
+                <div class="g2048-scores">
+                    <div class="g2048-score-box">
+                        <div class="g2048-score-label">分數</div>
+                        <div class="g2048-score-val" id="g2048-score">0</div>
+                    </div>
+                    <div class="g2048-score-box">
+                        <div class="g2048-score-label">最高分</div>
+                        <div class="g2048-score-val" id="g2048-best">0</div>
+                    </div>
+                </div>
+                <button type="button" class="g2048-new-btn" onclick="init2048Game()">新遊戲</button>
+            </div>
+
+            <div class="g2048-board-wrap" id="g2048-board-wrap">
+                <div class="g2048-grid" id="g2048-grid"></div>
+                <div class="g2048-overlay" id="g2048-overlay">
+                    <div class="g2048-overlay-msg" id="g2048-overlay-msg">遊戲結束！</div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" id="g2048-continue-btn" class="modal-btn modal-btn-jump" style="display: none;" onclick="continue2048Game()">繼續挑戰</button>
+                        <button type="button" class="g2048-new-btn" onclick="init2048Game()">再玩一次</button>
+                    </div>
+                </div>
+            </div>
+            <div class="g2048-hint">支援方向鍵 / WASD 或在棋盤上直接滑動合併方塊</div>
         </div>
 
     </div>
@@ -2170,6 +2328,218 @@
             lapList.prepend(div);
         }
 
+        // =========================================================
+        // 2048 益智小遊戲引擎
+        // =========================================================
+        let board2048 = [];
+        let score2048 = 0;
+        let best2048 = parseInt(localStorage.getItem('dashboard_2048_best')) || 0;
+        let won2048Acknowledged = false;
+        let is2048GameOver = false;
+        let newTilePos2048 = null;
+
+        function init2048Game() {
+            board2048 = [
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ];
+            score2048 = 0;
+            won2048Acknowledged = false;
+            is2048GameOver = false;
+            document.getElementById('g2048-overlay').classList.remove('active');
+            document.getElementById('g2048-continue-btn').style.display = 'none';
+            addRandomTile2048();
+            addRandomTile2048();
+            render2048Board();
+        }
+
+        function continue2048Game() {
+            won2048Acknowledged = true;
+            document.getElementById('g2048-overlay').classList.remove('active');
+        }
+
+        function addRandomTile2048() {
+            const emptyCells = [];
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    if (board2048[r][c] === 0) emptyCells.push({ r, c });
+                }
+            }
+            if (emptyCells.length === 0) return;
+            const chosen = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            board2048[chosen.r][chosen.c] = Math.random() < 0.9 ? 2 : 4;
+            newTilePos2048 = chosen;
+        }
+
+        function render2048Board() {
+            const gridEl = document.getElementById('g2048-grid');
+            if (!gridEl) return;
+            gridEl.innerHTML = '';
+
+            document.getElementById('g2048-score').textContent = score2048;
+            if (score2048 > best2048) {
+                best2048 = score2048;
+                localStorage.setItem('dashboard_2048_best', best2048);
+            }
+            document.getElementById('g2048-best').textContent = best2048;
+
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const val = board2048[r][c];
+                    const cell = document.createElement('div');
+                    cell.className = 'g2048-cell';
+                    if (val > 0) {
+                        cell.textContent = val;
+                        cell.classList.add(val <= 2048 ? `tile-${val}` : 'tile-super');
+                        if (newTilePos2048 && newTilePos2048.r === r && newTilePos2048.c === c) {
+                            cell.classList.add('pop');
+                        }
+                    }
+                    gridEl.appendChild(cell);
+                }
+            }
+            newTilePos2048 = null;
+        }
+
+        function slideRowLeft2048(row) {
+            let arr = row.filter(v => v !== 0);
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] === arr[i + 1]) {
+                    arr[i] *= 2;
+                    score2048 += arr[i];
+                    arr[i + 1] = 0;
+                }
+            }
+            arr = arr.filter(v => v !== 0);
+            while (arr.length < 4) arr.push(0);
+            return arr;
+        }
+
+        function move2048(direction) {
+            if (is2048GameOver) return;
+            if (document.getElementById('g2048-overlay').classList.contains('active')) return;
+
+            const prevSnapshot = JSON.stringify(board2048);
+
+            if (direction === 'left') {
+                for (let r = 0; r < 4; r++) {
+                    board2048[r] = slideRowLeft2048(board2048[r]);
+                }
+            } else if (direction === 'right') {
+                for (let r = 0; r < 4; r++) {
+                    board2048[r] = slideRowLeft2048([...board2048[r]].reverse()).reverse();
+                }
+            } else if (direction === 'up') {
+                for (let c = 0; c < 4; c++) {
+                    const col = [board2048[0][c], board2048[1][c], board2048[2][c], board2048[3][c]];
+                    const merged = slideRowLeft2048(col);
+                    for (let r = 0; r < 4; r++) board2048[r][c] = merged[r];
+                }
+            } else if (direction === 'down') {
+                for (let c = 0; c < 4; c++) {
+                    const col = [board2048[3][c], board2048[2][c], board2048[1][c], board2048[0][c]];
+                    const merged = slideRowLeft2048(col);
+                    for (let r = 0; r < 4; r++) board2048[3 - r][c] = merged[r];
+                }
+            }
+
+            if (JSON.stringify(board2048) !== prevSnapshot) {
+                addRandomTile2048();
+                render2048Board();
+                check2048Status();
+            }
+        }
+
+        function check2048Status() {
+            // 檢查是否達成 2048
+            if (!won2048Acknowledged) {
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        if (board2048[r][c] === 2048) {
+                            document.getElementById('g2048-overlay-msg').textContent = '🎉 恭喜達成 2048！';
+                            document.getElementById('g2048-continue-btn').style.display = 'inline-block';
+                            document.getElementById('g2048-overlay').classList.add('active');
+                            return;
+                        }
+                    }
+                }
+            }
+
+            // 檢查是否還有可移動步數
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    if (board2048[r][c] === 0) return;
+                    if (c < 3 && board2048[r][c] === board2048[r][c + 1]) return;
+                    if (r < 3 && board2048[r][c] === board2048[r + 1][c]) return;
+                }
+            }
+
+            is2048GameOver = true;
+            document.getElementById('g2048-overlay-msg').textContent = '遊戲結束！沒有可合併的方塊了';
+            document.getElementById('g2048-continue-btn').style.display = 'none';
+            document.getElementById('g2048-overlay').classList.add('active');
+        }
+
+        function setup2048Controls() {
+            // 鍵盤方向鍵與 WASD（僅在未聚焦於任何輸入框或搜尋下拉選單時觸發）
+            document.addEventListener('keydown', function(e) {
+                const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                if (document.getElementById('search-dropdown').classList.contains('active')) return;
+                if (document.getElementById('startup-alert-modal').classList.contains('active')) return;
+
+                const keyMap = {
+                    ArrowLeft: 'left', a: 'left', A: 'left',
+                    ArrowRight: 'right', d: 'right', D: 'right',
+                    ArrowUp: 'up', w: 'up', W: 'up',
+                    ArrowDown: 'down', s: 'down', S: 'down'
+                };
+                if (keyMap[e.key]) {
+                    e.preventDefault();
+                    move2048(keyMap[e.key]);
+                }
+            });
+
+            // 觸控與滑鼠拖曳滑動支援
+            const wrap = document.getElementById('g2048-board-wrap');
+            if (!wrap) return;
+            let startX = 0, startY = 0;
+
+            wrap.addEventListener('touchstart', e => {
+                if (e.touches.length > 0) {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            wrap.addEventListener('touchend', e => {
+                if (e.changedTouches.length > 0) {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.max(Math.abs(dx), Math.abs(dy)) > 25) {
+                        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
+                        else move2048(dy > 0 ? 'down' : 'up');
+                    }
+                }
+            }, { passive: true });
+
+            wrap.addEventListener('mousedown', e => {
+                startX = e.clientX;
+                startY = e.clientY;
+            });
+
+            wrap.addEventListener('mouseup', e => {
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) > 25) {
+                    if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? 'right' : 'left');
+                    else move2048(dy > 0 ? 'down' : 'up');
+                }
+            });
+        }
+
         // --- 搜尋歷史資料庫管理 ---
         function getSearchHistory() {
             try {
@@ -2461,6 +2831,8 @@
             initQuickNote();
             updateIosConvUnits();
             initCalendars();
+            init2048Game();
+            setup2048Controls();
             checkAndShowStartupAlert();
 
             // 延遲 3 秒後載入雷達圖 iframe
