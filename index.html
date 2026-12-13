@@ -4,8 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>跨平台智慧完全體主控台</title>
+    <!-- 載入 Font Awesome 6.5.1 圖示庫與 SheetJS Excel 解析/匯出函式庫 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <style>
+        /* =========================================================
+           全域設計變數與基礎排版
+           ========================================================= */
         :root {
             --bg-glass: rgba(255, 255, 255, 0.07);
             --accent-blue: #00d2ff;
@@ -26,97 +31,127 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
-            margin: 0; padding: 20px;
+            margin: 0;
+            padding: 20px;
             background-color: #121212;
-            color: var(--white); text-align: center;
+            color: var(--white);
+            text-align: center;
+            overflow-x: hidden;
         }
 
-        .clock-container { margin: 25px 0; }
-        #digital-clock { font-size: 72px; font-weight: 200; margin: 0; letter-spacing: 3px; text-shadow: 0 0 20px rgba(0, 210, 255, 0.5); }
-        #date-display { font-size: 20px; opacity: 0.8; margin-top: 5px; }
+        /* 頂部數位時鐘與日期 */
+        .clock-container { margin: 22px 0 26px; }
+        #digital-clock {
+            font-size: clamp(46px, 8vw, 72px);
+            font-weight: 200;
+            margin: 0;
+            letter-spacing: 3px;
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+        }
+        #date-display { font-size: 18px; opacity: 0.8; margin-top: 5px; }
 
-        /* 萬能智慧搜尋框與 Flow Launcher 選單 */
-        .search-container { max-width: 650px; margin: 0 auto 30px; position: relative; }
+        /* =========================================================
+           萬能智慧搜尋框與 Flow Launcher 下拉選單
+           ========================================================= */
+        .search-container { max-width: 650px; margin: 0 auto 32px; position: relative; }
         .search-wrapper {
-            position: relative; width: 100%; display: flex; align-items: center; box-sizing: border-box;
-            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50px;
-            padding: 5px 10px 5px 20px; transition: 0.3s; z-index: 1001;
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 5px 10px 5px 20px;
+            transition: 0.3s;
+            z-index: 1001;
         }
-        .search-wrapper:focus-within { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(0, 210, 255, 0.3); }
-        .search-wrapper input { flex-grow: 1; background: none; border: none; color: white; font-size: 16px; outline: none; padding: 10px 0; }
+        .search-wrapper:focus-within {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.3);
+        }
+        .search-wrapper input {
+            flex-grow: 1;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            padding: 10px 0;
+            min-width: 0;
+        }
         .search-wrapper input::placeholder { color: rgba(255,255,255,0.6); }
-        
+
         .gemini-inline-btn {
-            background: linear-gradient(135deg, #4285F4, #34A853); border: none; border-radius: 50%;
-            width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
-            cursor: pointer; text-decoration: none; transition: 0.3s; margin-left: 10px;
+            background: linear-gradient(135deg, #4285F4, #34A853);
+            border: none;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+            margin-left: 10px;
         }
         .gemini-inline-btn i { color: white !important; font-size: 18px; }
 
-        /* Flow Launcher 下拉面板樣式 */
         .search-dropdown {
-            display: none; position: absolute; top: 100%; left: 0; right: 0;
-            background: rgba(25, 25, 25, 0.95); backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 15px;
-            margin-top: 10px; max-height: 380px; overflow-y: auto; z-index: 4000;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8); text-align: left;
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(25, 25, 25, 0.96);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            margin-top: 10px;
+            max-height: 380px;
+            overflow-y: auto;
+            z-index: 4000;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
+            text-align: left;
         }
         .search-dropdown.active { display: block; animation: fadeIn 0.2s ease-in-out; }
         .search-dropdown::-webkit-scrollbar { width: 6px; }
         .search-dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
 
         .search-item {
-            display: flex; align-items: center; padding: 12px 20px; cursor: pointer;
-            transition: 0.15s ease; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: 0.15s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
         .search-item:last-child { border-bottom: none; }
         .search-item:hover, .search-item.selected {
-            background: rgba(0, 210, 255, 0.25); border-left: 4px solid var(--accent-blue); padding-left: 16px;
+            background: rgba(0, 210, 255, 0.25);
+            border-left: 4px solid var(--accent-blue);
+            padding-left: 16px;
         }
         .search-item i { font-size: 18px; width: 25px; text-align: center; margin-right: 15px; }
-        .search-item-info { flex-grow: 1; display: flex; flex-direction: column; }
+        .search-item-info { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
         .search-item-title { font-size: 14px; font-weight: bold; color: white; }
-        .search-item-desc { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
-
-        /* 導覽選單 */
-        .header-nav { display: flex; gap: 12px; justify-content: center; margin-bottom: 25px; flex-wrap: wrap; }
-        .dropdown { position: relative; padding-bottom: 10px; }
-        
-        .dropbtn {
-            background-color: var(--bg-glass); color: white; padding: 12px 22px;
-            font-size: 14px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50px;
-            cursor: pointer; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 8px; transition: 0.3s; z-index: 3000;
-        }
-        .dropbtn:hover { border-color: var(--accent-blue); background-color: rgba(0, 210, 255, 0.2); }
-        
-        .dropdown-content {
-            display: none; position: absolute; background: white; min-width: 250px;
-            max-height: 400px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.5); border-radius: 15px; z-index: 3000; margin-top: 5px;
-            overflow-x: hidden; text-align: left;
-        }
-        
-        .dropdown:hover .dropdown-content { display: block; animation: fadeIn 0.2s ease-in-out; }
-        .dropdown-content::-webkit-scrollbar { width: 6px; }
-        .dropdown-content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 10px; }
-
-        .dropdown-content button, .dropdown-content a {
-            background: none; border: none; width: 100%; box-sizing: border-box;
-            color: #333; padding: 12px 18px; text-decoration: none; display: flex;
-            align-items: center; gap: 10px; font-size: 14px; transition: 0.2s; cursor: pointer;
-            text-align: left; font-family: inherit; z-index: 3000;
-        }
-        .dropdown-content button:hover, .dropdown-content a:hover { background: #f0f7ff; padding-left: 22px; }
-
-        .mest-icon-circle {
-            background-color: white; color: #007bff; border: 1px solid #007bff;
-            border-radius: 50%; width: 18px; height: 18px; display: inline-flex; 
-            align-items: center; justify-content: center; font-size: 10px; z-index: 3000;
+        .search-item-desc {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* =========================================================
-           最高級別啟動提醒彈窗 (Top-Level Alert Modal)
+           最高級別啟動提醒彈窗與新增彈窗 (z-index: 99999)
            ========================================================= */
         .startup-modal-overlay {
             display: none;
@@ -285,7 +320,7 @@
            ========================================================= */
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
             grid-auto-flow: dense;
             gap: 20px;
             max-width: 1600px;
@@ -295,9 +330,10 @@
 
         .content-card {
             background: var(--bg-glass);
-            padding: 25px;
+            padding: 24px;
             border-radius: 20px;
             backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             border: 1px solid rgba(255,255,255,0.12);
             box-sizing: border-box;
             position: relative;
@@ -315,29 +351,283 @@
             box-shadow: 0 0 25px rgba(0, 210, 255, 0.6);
         }
 
-        @media (max-width: 500px) {
+        @media (max-width: 480px) {
+            body { padding: 12px; }
             .dashboard-grid { grid-template-columns: 1fr; }
+            .content-card { padding: 18px; }
         }
 
-        h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; color: var(--accent-blue); justify-content: center; margin-bottom: 18px; font-size: 18px; }
+        h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-blue);
+            justify-content: center;
+            margin-bottom: 18px;
+            font-size: 18px;
+            flex-wrap: wrap;
+        }
 
-        /* 雷達回波圖外框 */
+        /* =========================================================
+           分類九宮格快速開啟圖卡樣式 (3x3 Grid App Launcher)
+           ========================================================= */
+        .app-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .app-card-header h3 {
+            margin-bottom: 0;
+        }
+        .app-card-del-btn {
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            color: #ff6b81;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .app-card-del-btn:hover {
+            background: rgba(255, 71, 87, 0.35);
+            color: #ffffff;
+        }
+
+        .app-grid-3x3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .app-tile {
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 14px 8px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            min-height: 76px;
+        }
+        .app-tile:hover {
+            background: rgba(0, 210, 255, 0.16);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 210, 255, 0.2);
+        }
+        .app-tile-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .app-tile-name {
+            font-size: 12px;
+            color: #f1f2f6;
+            font-weight: 500;
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .app-tile-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgba(255, 71, 87, 0.85);
+            color: #fff;
+            border: none;
+            font-size: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .app-tile:hover .app-tile-remove {
+            display: flex;
+        }
+
+        /* 九宮格內的「＋ 新增捷徑」方塊 */
+        .app-tile.add-tile {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(255, 255, 255, 0.28);
+            color: rgba(255, 255, 255, 0.65);
+        }
+        .app-tile.add-tile:hover {
+            background: rgba(52, 168, 83, 0.16);
+            border-color: var(--calendar-green);
+            color: #7bed9f;
+        }
+        .app-tile.add-tile .app-tile-icon {
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 18px;
+        }
+
+        /* 獨立的「＋ 新增分類九宮格圖卡」 */
+        .add-category-card {
+            border: 2px dashed rgba(0, 210, 255, 0.35);
+            background: rgba(0, 210, 255, 0.03);
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .add-category-card:hover {
+            background: rgba(0, 210, 255, 0.1);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+        }
+        .add-category-card i {
+            font-size: 38px;
+            color: var(--accent-blue);
+        }
+
+        /* 新增捷徑 / 新增分類彈窗表單 */
+        .app-modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .app-modal-field label {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: bold;
+        }
+
+        /* =========================================================
+           雷達回波圖外框
+           ========================================================= */
         .radar-wrapper {
-            width: 100%; height: 350px; border-radius: 12px; overflow: hidden;
+            width: 100%;
+            height: 350px;
+            border-radius: 12px;
+            overflow: hidden;
             border: 1px solid rgba(255,255,255,0.1);
-            background: rgba(0,0,0,0.3); position: relative;
+            background: rgba(0,0,0,0.3);
+            position: relative;
         }
 
-        /* 課表樣式 */
+        /* =========================================================
+           班級課表樣式 (Excel 匯入 / 模板下載 / 匯出 / 預設不顯示)
+           ========================================================= */
         .schedule-table {
-            width: 100%; border-collapse: collapse;
-            background: rgba(255,255,255,0.03); border-radius: 12px; overflow: hidden;
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            overflow: hidden;
             font-size: 14px;
         }
-        .schedule-table th, .schedule-table td { padding: 11px 6px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+        .schedule-table th, .schedule-table td {
+            padding: 11px 6px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
         .schedule-table th { background: rgba(0, 210, 255, 0.3); }
         .time-label { background: rgba(255,255,255,0.05); font-weight: bold; width: 45px; }
-        .lunch-break td { background: rgba(0, 210, 255, 0.15); font-size: 13px; letter-spacing: 2px; color: var(--accent-blue); font-weight: bold; }
+        .lunch-break td {
+            background: rgba(0, 210, 255, 0.15);
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+
+        .schedule-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .schedule-btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .schedule-tool-btn {
+            background: rgba(0, 210, 255, 0.16);
+            border: 1px solid rgba(0, 210, 255, 0.35);
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+        .schedule-tool-btn:hover {
+            background: rgba(0, 210, 255, 0.3);
+        }
+        .schedule-tool-btn.reset {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #ccc;
+        }
+        .schedule-tool-btn.reset:hover {
+            background: rgba(255, 71, 87, 0.25);
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+        .schedule-status-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.55);
+        }
+        .schedule-empty-state {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 36px 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .schedule-empty-state i {
+            font-size: 36px;
+            color: rgba(52, 168, 83, 0.75);
+            margin-bottom: 4px;
+        }
+        .schedule-empty-state p {
+            margin: 0;
+            font-size: 14px;
+            color: #ffffff;
+        }
+        .schedule-empty-state span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.45);
+        }
 
         /* =========================================================
            標準月曆 + 自訂網址日曆雙模式樣式
@@ -441,7 +731,6 @@
             margin-top: 3px;
         }
 
-        /* 單日記事列 */
         .std-cal-memo-bar {
             margin-top: 14px;
             padding-top: 12px;
@@ -461,7 +750,6 @@
             gap: 8px;
         }
 
-        /* 自訂網址日曆輸入與顯示樣式 */
         .calendar-url-bar {
             display: flex;
             gap: 8px;
@@ -469,6 +757,7 @@
         }
         .calendar-url-input {
             flex: 1;
+            min-width: 0;
             background: rgba(0, 0, 0, 0.4);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 10px;
@@ -553,11 +842,25 @@
             color: rgba(255, 255, 255, 0.38);
         }
 
-        /* 通用分頁切換標籤 */
-        .card-mode-tabs { display: flex; gap: 6px; margin-bottom: 15px; background: rgba(0,0,0,0.45); padding: 5px; border-radius: 14px; }
+        .card-mode-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.45);
+            padding: 5px;
+            border-radius: 14px;
+        }
         .card-mode-btn {
-            flex: 1; background: none; border: none; color: rgba(255,255,255,0.65); padding: 8px 6px;
-            border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s;
+            flex: 1;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.65);
+            padding: 8px 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
         }
         .card-mode-btn.active { background: var(--accent-blue); color: #000; }
         .card-mode-btn.cal-active { background: var(--calendar-green); color: #fff; }
@@ -785,31 +1088,64 @@
             color: var(--ios-orange);
         }
 
-        /* 計時器圖卡內部樣式 */
+        /* =========================================================
+           計時器圖卡內部樣式
+           ========================================================= */
         .timer-screen {
-            background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px; padding: 20px 10px; text-align: center; margin-bottom: 15px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 20px 10px;
+            text-align: center;
+            margin-bottom: 15px;
         }
-        .timer-digits { font-size: 46px; font-weight: 300; font-family: monospace; letter-spacing: 2px; color: #fff; text-shadow: 0 0 15px rgba(0, 210, 255, 0.4); }
+        .timer-digits {
+            font-size: 46px;
+            font-weight: 300;
+            font-family: monospace;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+        }
         .timer-ms { font-size: 20px; color: var(--accent-blue); }
 
         .timer-inputs { display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 12px; }
         .timer-input-box {
-            width: 60px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 8px; color: white; font-size: 18px; text-align: center; padding: 6px; outline: none;
+            width: 60px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            text-align: center;
+            padding: 6px;
+            outline: none;
         }
         .timer-input-box:focus { border-color: var(--accent-blue); }
 
         .timer-presets { display: flex; gap: 6px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
         .preset-btn {
-            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-            color: #ccc; font-size: 12px; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: 0.2s;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #ccc;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
         }
         .preset-btn:hover { border-color: var(--accent-blue); color: white; background: rgba(0, 210, 255, 0.2); }
 
         .timer-controls { display: flex; gap: 10px; }
         .t-ctrl-btn {
-            flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s;
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
         }
         .t-btn-start { background: #34A853; color: white; }
         .t-btn-start:hover { background: #2d9247; }
@@ -819,19 +1155,35 @@
         .t-btn-lap { background: rgba(0, 210, 255, 0.2); color: var(--accent-blue); border: 1px solid rgba(0, 210, 255, 0.3); }
 
         .lap-list {
-            margin-top: 12px; max-height: 120px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.1);
-            padding-top: 8px; font-size: 13px; font-family: monospace;
+            margin-top: 12px;
+            max-height: 120px;
+            overflow-y: auto;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 8px;
+            font-size: 13px;
+            font-family: monospace;
         }
         .lap-item { display: flex; justify-content: space-between; padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ddd; }
         .lap-list::-webkit-scrollbar { width: 4px; }
         .lap-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
 
-        /* 快速便條紙圖卡樣式 */
+        /* =========================================================
+           快速便條紙圖卡樣式
+           ========================================================= */
         .note-textarea {
-            width: 100%; height: 220px; background: rgba(251, 188, 4, 0.06);
-            border: 1px solid rgba(251, 188, 4, 0.25); border-radius: 12px;
-            color: #fff; font-size: 15px; line-height: 1.6; padding: 14px;
-            box-sizing: border-box; resize: vertical; outline: none; font-family: inherit;
+            width: 100%;
+            height: 220px;
+            background: rgba(251, 188, 4, 0.06);
+            border: 1px solid rgba(251, 188, 4, 0.25);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            line-height: 1.6;
+            padding: 14px;
+            box-sizing: border-box;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
             transition: 0.2s;
         }
         .note-textarea:focus {
@@ -841,20 +1193,53 @@
         }
         .note-textarea::placeholder { color: rgba(255, 255, 255, 0.45); }
         .note-footer {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
         }
         .note-actions { display: flex; gap: 8px; }
         .note-btn {
-            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #ddd; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.2s;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ddd;
+            padding: 5px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
         }
         .note-btn:hover { background: rgba(0, 210, 255, 0.2); border-color: var(--accent-blue); color: white; }
         .note-btn.danger:hover { background: rgba(255, 71, 87, 0.25); border-color: #ff4757; color: #ff4757; }
 
         /* =========================================================
-           2048 小遊戲圖卡樣式
+           2048 益智小遊戲圖卡樣式 (含點擊啟動按鍵焦點狀態)
            ========================================================= */
+        #card-2048 {
+            outline: none;
+        }
+        #card-2048.g2048-focused {
+            border-color: #edc22e;
+            box-shadow: 0 0 22px rgba(237, 194, 46, 0.35);
+        }
+        .g2048-focus-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.55);
+            margin-left: auto;
+            font-weight: normal;
+            transition: 0.2s;
+        }
+        #card-2048.g2048-focused .g2048-focus-badge {
+            background: rgba(237, 194, 46, 0.22);
+            color: #edc22e;
+            border: 1px solid rgba(237, 194, 46, 0.45);
+        }
+
         .g2048-header {
             display: flex;
             justify-content: space-between;
@@ -910,6 +1295,7 @@
             margin: 0 auto;
             touch-action: none;
             user-select: none;
+            cursor: pointer;
         }
         .g2048-grid {
             display: grid;
@@ -937,7 +1323,6 @@
             100% { transform: scale(1); }
         }
 
-        /* 經典 2048 方塊配色 */
         .tile-2    { background: #eee4da; color: #776e65; }
         .tile-4    { background: #ede0c8; color: #776e65; }
         .tile-8    { background: #f2b179; color: #f9f6f2; }
@@ -969,22 +1354,125 @@
             animation: fadeIn 0.25s ease;
         }
         .g2048-overlay-msg {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             color: #edc22e;
+            padding: 0 12px;
         }
         .g2048-hint {
             margin-top: 12px;
             font-size: 12px;
             color: rgba(255, 255, 255, 0.5);
         }
-        
+
+        /* =========================================================
+           網路速度測試圖卡樣式
+           ========================================================= */
+        .speedtest-gauge-wrap {
+            position: relative;
+            width: 210px;
+            height: 120px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .speedtest-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        .speedtest-track {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.12);
+            stroke-width: 14;
+            stroke-linecap: round;
+        }
+        .speedtest-progress {
+            fill: none;
+            stroke: var(--accent-blue);
+            stroke-width: 14;
+            stroke-linecap: round;
+            stroke-dasharray: 251.3;
+            stroke-dashoffset: 251.3;
+            transition: stroke-dashoffset 0.18s ease-out, stroke 0.3s ease;
+        }
+        .speedtest-readout {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .speedtest-num {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .speedtest-unit {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.65);
+            margin-top: 4px;
+        }
+        .speedtest-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .speedtest-metric-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 6px;
+        }
+        .speedtest-metric-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.55);
+            margin-bottom: 4px;
+        }
+        .speedtest-metric-val {
+            font-size: 15px;
+            font-weight: bold;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+        .speedtest-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: #000000;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .speedtest-btn:hover:not(:disabled) {
+            filter: brightness(1.12);
+        }
+        .speedtest-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .speedtest-status {
+            margin-top: 10px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.55);
+            min-height: 18px;
+        }
+
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
-    <!-- 最高級別啟動提醒彈窗 (z-index: 99999) -->
+    <!-- 最高級別啟動提醒彈窗 (z-index: 99999，僅當天行事曆或便條紙有內容時彈出) -->
     <div id="startup-alert-modal" class="startup-modal-overlay" onclick="if(event.target===this) closeStartupAlert()">
         <div class="startup-modal-box">
             <div class="startup-modal-header">
@@ -1004,82 +1492,56 @@
         </div>
     </div>
 
+    <!-- 新增九宮格捷徑 / 新增分類彈窗 -->
+    <div id="add-app-modal" class="startup-modal-overlay" onclick="if(event.target===this) closeAddAppModal()">
+        <div class="startup-modal-box" style="max-width: 420px;">
+            <div class="startup-modal-header">
+                <div class="startup-modal-title">
+                    <i class="fas fa-plus-circle" style="color: var(--accent-blue);"></i>
+                    <span id="add-app-modal-title">新增快速開啟捷徑</span>
+                </div>
+                <button type="button" class="startup-modal-close-x" onclick="closeAddAppModal()" title="關閉"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="startup-modal-body">
+                <div class="app-modal-field">
+                    <label id="add-app-name-label">應用名稱</label>
+                    <input type="text" id="add-app-name-input" class="calendar-url-input" placeholder="例如：YouTube、學習網站...">
+                </div>
+                <div class="app-modal-field" id="add-app-url-field">
+                    <label>網址 (URL)</label>
+                    <input type="text" id="add-app-url-input" class="calendar-url-input" placeholder="例如：https://www.youtube.com" onkeydown="if(event.key==='Enter') confirmAddAppItem()">
+                </div>
+                <div class="app-modal-field">
+                    <label>選擇圖示</label>
+                    <select id="add-app-icon-select" class="calendar-url-input">
+                        <option value="fas fa-globe|#00d2ff">🌐 地球 / 網站</option>
+                        <option value="fas fa-graduation-cap|#ff6b6b">🎓 學校 / 學習</option>
+                        <option value="fas fa-cloud|#4285F4">☁️ 雲端 / 工具</option>
+                        <option value="fas fa-code|#10a37f">💻 程式 / AI</option>
+                        <option value="fas fa-gamepad|#edc22e">🎮 遊戲 / 娛樂</option>
+                        <option value="fas fa-users|#E1306C">👥 社群 / 聊天</option>
+                        <option value="fas fa-video|#FF0000">🎬 影音 / 直播</option>
+                        <option value="fas fa-book|#FBBC04">📚 筆記 / 文件</option>
+                    </select>
+                </div>
+            </div>
+            <div class="startup-modal-footer">
+                <button type="button" class="modal-btn modal-btn-jump" onclick="closeAddAppModal()">取消</button>
+                <button type="button" class="modal-btn modal-btn-confirm" onclick="confirmAddAppItem()">確認新增</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隱藏的全站備份還原檔案選擇器 -->
+    <input type="file" id="import-backup-input" accept=".json" style="display: none;" onchange="importAllDashboardData(event)">
+
+    <!-- 頂部數位時鐘與日期 -->
     <div class="clock-container">
         <div id="digital-clock">00:00:00</div>
         <div id="date-display">正在獲取日期...</div>
     </div>
 
-    <div class="header-nav">
-        <div class="dropdown">
-            <button class="dropbtn"><i class="fas fa-graduation-cap"></i> 學校專區</button>
-            <div class="dropdown-content">
-                <a href="https://www.fhjh.tn.edu.tw/" target="_self"><i class="fas fa-school" style="color: #ff6b6b;"></i> 學校首頁</a>
-                <a href="https://fhjhtn.teamslite.com.tw/v2/login.html" target="_self"><span class="mest-icon-circle"><i class="fas fa-users"></i></span> 翰林Teams</a>
-                <button onclick="smartRedirect('https://classroom.google.com/', 'googleclassroom://')"><i class="fas fa-chalkboard" style="color: #1a73e8;"></i> Google Classroom</button>
-                <button onclick="smartRedirect('https://docs.google.com/spreadsheets/d/13dxNULJ4kTqaSN46Z8IgAbG2l3utWMVDxhEjNFEHdJg/edit', 'googlesheets://docs.google.com/spreadsheets/d/13dxNULJ4kTqaSN46Z8IgAbG2l3utWMVDxhEjNFEHdJg/edit')"><i class="fas fa-file-excel" style="color: #1D6F42;"></i> 數位聯絡簿</button>
-                <button onclick="smartRedirect('https://band.us/', 'bandapp://')"><i class="fas fa-b" style="color: #00c73c;"></i> BAND 班級群組</button>
-            </div>
-        </div>
-
-        <div class="dropdown">
-            <button class="dropbtn"><i class="fas fa-cloud"></i> 雲端工具</button>
-            <div class="dropdown-content">
-                <button onclick="scrollToCard('card-note')"><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</button>
-                <button onclick="scrollToCard('card-timer')"><i class="fas fa-stopwatch" style="color: #00d2ff;"></i> 智慧計時器</button>
-                <button onclick="scrollToCard('card-calc')"><i class="fas fa-calculator" style="color: #ff9f0a;"></i> Apple 科學計算機</button>
-                <button onclick="scrollToCard('card-calendar')"><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 個人智慧日曆</button>
-                <button onclick="smartRedirect('https://translate.google.com/', 'googletranslate://')"><i class="fas fa-language" style="color: #4285F4;"></i> Google 翻譯</button>
-                <a href="https://www.cwa.gov.tw/V8/C/W/OBS_Radar_rain.html" target="_self"><i class="fas fa-cloud-rain" style="color: #74b9ff;"></i> 氣象署雷達回波圖</a>
-                <button onclick="smartRedirect('https://keep.google.com/', 'googlekeep://')"><i class="fas fa-lightbulb" style="color: var(--keep-yellow);"></i> Google Keep 筆記/待辦</button>
-                <button onclick="smartRedirect('https://drive.google.com/', 'googledrive://')"><i class="fab fa-google-drive" style="color: #4285F4;"></i> Google 雲端硬碟</button>
-                <button onclick="smartRedirect('https://calendar.google.com/', 'calshow://')"><i class="far fa-calendar-check" style="color: var(--calendar-green);"></i> Google 行事曆 App</button>
-                <button onclick="smartRedirect('https://mail.google.com/', 'googlegmail://')"><i class="fas fa-envelope" style="color: #EA4335;"></i> Gmail 信箱</button>
-                <button onclick="smartRedirect('https://maps.google.com/', 'comgooglemaps://')"><i class="fas fa-map-location-dot" style="color: #34A853;"></i> Google 地圖</button>
-                <button onclick="smartRedirect('https://docs.google.com/', 'googledocs://')"><i class="fas fa-file-lines" style="color: var(--doc-blue);"></i> Google 文件</button>
-                <button onclick="smartRedirect('https://docs.google.com/spreadsheets/', 'googlesheets://')"><i class="fas fa-table" style="color: var(--sheet-green);"></i> Google 試算表</button>
-            </div>
-        </div>
-
-        <div class="dropdown">
-            <button class="dropbtn"><i class="fas fa-code"></i> 寫程式/AI</button>
-            <div class="dropdown-content">
-                <a href="https://gemini.google.com/" target="_self"><i class="fas fa-wand-magic-sparkles" style="color: #4285F4;"></i> Gemini</a>
-                <a href="https://chatgpt.com/" target="_self"><i class="fas fa-robot" style="color: #10a37f;"></i> ChatGPT</a>
-                <a href="https://github.com/" target="_self"><i class="fab fa-github" style="color: #333;"></i> GitHub</a>
-                <a href="https://colab.research.google.com/" target="_self"><i class="fas fa-laptop-code" style="color: #F9AB00;"></i> Google Colab</a>
-                <a href="https://www.tinkercad.com/" target="_self"><i class="fas fa-cube" style="color: #00A3E0;"></i> Tinkercad</a>
-                <a href="https://makecode.microbit.org/" target="_self"><i class="fas fa-microchip" style="color: #00A699;"></i> MakeCode micro:bit</a>
-                <a href="https://codecombat.com/" target="_self"><i class="fas fa-dragon" style="color: #20b2aa;"></i> CodeCombat</a>
-            </div>
-        </div>
-
-        <div class="dropdown">
-            <button class="dropbtn"><i class="fas fa-gamepad"></i> 休閒娛樂</button>
-            <div class="dropdown-content">
-                <button onclick="scrollToCard('card-2048')"><i class="fas fa-th-large" style="color: #edc22e;"></i> 2048 益智小遊戲</button>
-                <button onclick="smartRedirect('https://www.youtube.com/', 'youtube://')"><i class="fab fa-youtube" style="color: #FF0000;"></i> YouTube App</button>
-                <a href="https://www.playdeltaforce.com/events/hq/zh-tw/index.html" target="_self"><i class="fas fa-shield-halved" style="color: #00d2ff;"></i> 三角洲行動</a>
-                <a href="https://deadshot.io/" target="_self"><i class="fas fa-crosshairs" style="color: #ff4757;"></i> Deadshot.io 射擊</a>
-                <a href="https://www.geo-fs.com" target="_self"><i class="fas fa-plane" style="color: #2e9cca;"></i> GeoFS 飛行模擬</a>
-                <a href="https://store.steampowered.com/" target="_self"><i class="fab fa-steam" style="color: #171a21;"></i> Steam 商店</a>
-                <a href="https://www.crazygames.com/" target="_self"><i class="fas fa-gamepad" style="color: #FF6600;"></i> CrazyGames</a>
-                <a href="https://www.i-gamer.net/" target="_self"><i class="fas fa-play-circle" style="color: #00A1D6;"></i> 遊戲天堂</a>
-                <a href="https://scratch.mit.edu/" target="_self"><i class="fas fa-cat" style="color: #F7A226;"></i> Scratch</a>
-                <a href="https://www.chunkbase.com/apps/slime-finder#seed=-5535997839764821991&platform=java&x=0&z=0&zoom=1" target="_self"><i class="fas fa-map" style="color: #55FF55;"></i> Chunkbase</a>
-                <a href="https://poki.com/zh" target="_self"><i class="fas fa-smile" style="color: #FFC107;"></i> Poki</a>
-            </div>
-        </div>
-
-        <div class="dropdown">
-            <button class="dropbtn"><i class="fas fa-users"></i> 社群媒體</button>
-            <div class="dropdown-content">
-                <button onclick="smartRedirect('https://www.instagram.com/', 'instagram://')"><i class="fab fa-instagram" style="color: #E1306C;"></i> Instagram</button>
-                <button onclick="smartRedirect('https://www.facebook.com/', 'fb://')"><i class="fab fa-facebook" style="color: var(--fb-blue);"></i> Facebook</button>
-                <button onclick="smartRedirect('https://www.messenger.com/', 'fb-messenger://')"><i class="fab fa-facebook-messenger" style="color: var(--messenger-color);"></i> Messenger</button>
-            </div>
-        </div>
-    </div>
-
+    <!-- Flow Launcher 風格萬能智慧搜尋框 -->
     <div class="search-container">
         <div class="search-wrapper">
             <i class="fas fa-search" style="color: var(--accent-blue); margin-right: 15px;"></i>
@@ -1088,14 +1550,16 @@
                 <i class="fas fa-wand-magic-sparkles"></i>
             </button>
         </div>
-        
         <div id="search-dropdown" class="search-dropdown"></div>
     </div>
 
-    <!-- 無限延伸圖卡區域 -->
+    <!-- 無限延伸模組化圖卡網格 -->
     <div class="dashboard-grid" id="widget-grid">
 
-        <!-- 圖卡 1：氣象雷達回波圖 -->
+        <!-- 動態分類九宮格圖卡容器（支援新增捷徑與新增分類圖卡） -->
+        <div id="app-launcher-cards-mount" style="display: contents;"></div>
+
+        <!-- 圖卡：氣象雷達回波圖 -->
         <div class="content-card" id="card-radar">
             <h3><i class="fas fa-cloud-rain"></i> 氣象署雷達回波圖</h3>
             <div class="radar-wrapper">
@@ -1103,28 +1567,45 @@
             </div>
         </div>
 
-        <!-- 圖卡 2：班級課表 -->
+        <!-- 圖卡：班級課表 (預設不顯示，支援 Excel 匯入 / 下載模板 / 匯出 Excel) -->
         <div class="content-card" id="card-schedule">
             <h3><i class="fas fa-table-list"></i> 班級課表</h3>
-            <table class="schedule-table">
-                <thead>
-                    <tr><th class="time-label">節</th><th>週一</th><th>週二</th><th>週三</th><th>週四</th><th>週五</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td class="time-label">1</td><td>科創復興</td><td>國文</td><td>班級輔導</td><td>健康教育</td><td>家政</td></tr>
-                    <tr><td class="time-label">2</td><td>資訊科技</td><td>本土語</td><td>英語</td><td>英語</td><td>數學</td></tr>
-                    <tr><td class="time-label">3</td><td>體育</td><td>理化</td><td>音樂</td><td>童軍</td><td>國文</td></tr>
-                    <tr><td class="time-label">4</td><td>國文</td><td>輔導</td><td>視覺藝術</td><td>國文</td><td>理化</td></tr>
-                    <tr class="lunch-break"><td colspan="6">🍽️ 午餐與午休 (11:55 - 13:25) 💤</td></tr>
-                    <tr><td class="time-label">5</td><td>歷史</td><td>生活科技</td><td>表演藝術</td><td>數學</td><td>英會探險</td></tr>
-                    <tr><td class="time-label">6</td><td>多元社團</td><td>英語</td><td>數學</td><td>公民</td><td>文藝復興</td></tr>
-                    <tr><td class="time-label">7</td><td>地理</td><td>數學</td><td>地理</td><td>數學</td><td>生物</td></tr>
-                    <tr><td class="time-label">8</td><td>國文輔導</td><td>英語輔導</td><td>理化輔導</td><td>導師輔導</td><td>數學輔導</td></tr>
-                </tbody>
-            </table>
+            <div class="schedule-toolbar">
+                <div class="schedule-btn-group">
+                    <label for="schedule-excel-input" class="schedule-tool-btn" title="支援 .xlsx / .xls / .csv 格式">
+                        <i class="fas fa-file-excel" style="color: #34A853;"></i> 匯入 Excel
+                    </label>
+                    <input type="file" id="schedule-excel-input" accept=".xlsx,.xls,.csv" style="display: none;" onchange="handleScheduleExcelUpload(event)">
+                    <button type="button" class="schedule-tool-btn" onclick="downloadScheduleTemplate()" title="下載標準 Excel 課表範本 (.xlsx)">
+                        <i class="fas fa-download" style="color: #00d2ff;"></i> 下載模板
+                    </button>
+                    <button type="button" id="schedule-export-btn" class="schedule-tool-btn" onclick="exportScheduleToExcel()" style="display: none;" title="將目前課表匯出為 Excel 檔案 (.xlsx)">
+                        <i class="fas fa-file-export" style="color: #FBBC04;"></i> 匯出 Excel
+                    </button>
+                    <button type="button" id="schedule-clear-btn" class="schedule-tool-btn reset" onclick="clearScheduleData()" style="display: none;" title="清除已匯入的課表">
+                        <i class="fas fa-trash-alt"></i> 清除
+                    </button>
+                </div>
+                <span class="schedule-status-text" id="schedule-status-text">尚未匯入課表</span>
+            </div>
+
+            <!-- 尚未匯入時的提示畫面 -->
+            <div id="schedule-empty-state" class="schedule-empty-state">
+                <i class="fas fa-file-excel"></i>
+                <p>目前尚未匯入課表</p>
+                <span>請點擊上方「匯入 Excel」選取檔案，或先點「下載模板」取得標準格式</span>
+            </div>
+
+            <!-- 匯入後才顯示的課表 -->
+            <div id="schedule-table-wrap" style="overflow-x: auto; display: none;">
+                <table class="schedule-table" id="schedule-table">
+                    <thead id="schedule-thead"></thead>
+                    <tbody id="schedule-tbody"></tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- 圖卡 3：個人智慧日曆 (標準月曆 + 空白自訂網址雙模式) -->
+        <!-- 圖卡：個人智慧日曆 (標準月曆 + 空白自訂網址雙模式) -->
         <div class="content-card" id="card-calendar">
             <h3><i class="far fa-calendar-alt" style="color: var(--calendar-green);"></i> 個人智慧日曆</h3>
             <div class="card-mode-tabs">
@@ -1178,25 +1659,25 @@
             </div>
         </div>
 
-        <!-- 圖卡 4：快速便條紙 -->
+        <!-- 圖卡：快速便條紙 -->
         <div class="content-card" id="card-note">
             <h3><i class="fas fa-sticky-note" style="color: var(--keep-yellow);"></i> 快速便條紙</h3>
             <textarea id="quick-note-area" class="note-textarea" placeholder="在此輸入隨手筆記、聯絡簿重點或待辦事項（系統將自動即時儲存）..." oninput="saveQuickNote()"></textarea>
             <div class="note-footer">
                 <span id="note-status">已自動同步儲存</span>
                 <div class="note-actions">
-                    <button class="note-btn" onclick="copyQuickNote()"><i class="fas fa-copy"></i> 複製</button>
-                    <button class="note-btn danger" onclick="clearQuickNote()"><i class="fas fa-trash-alt"></i> 清空</button>
+                    <button type="button" class="note-btn" onclick="copyQuickNote()"><i class="fas fa-copy"></i> 複製</button>
+                    <button type="button" class="note-btn danger" onclick="clearQuickNote()"><i class="fas fa-trash-alt"></i> 清空</button>
                 </div>
             </div>
         </div>
 
-        <!-- 圖卡 5：智慧計時器 -->
+        <!-- 圖卡：智慧計時器 -->
         <div class="content-card" id="card-timer">
             <h3><i class="fas fa-stopwatch"></i> 智慧計時器</h3>
             <div class="card-mode-tabs">
-                <button id="mode-countdown-btn" class="card-mode-btn active" onclick="switchTimerMode('countdown')">倒數計時</button>
-                <button id="mode-stopwatch-btn" class="card-mode-btn" onclick="switchTimerMode('stopwatch')">碼錶計時</button>
+                <button type="button" id="mode-countdown-btn" class="card-mode-btn active" onclick="switchTimerMode('countdown')">倒數計時</button>
+                <button type="button" id="mode-stopwatch-btn" class="card-mode-btn" onclick="switchTimerMode('stopwatch')">碼錶計時</button>
             </div>
 
             <div class="timer-screen">
@@ -1210,23 +1691,23 @@
                     <input type="number" id="t-seconds" class="timer-input-box" min="0" max="59" value="0" placeholder="秒" onchange="syncCountdownDisplay()"> <span>秒</span>
                 </div>
                 <div class="timer-presets">
-                    <button class="preset-btn" onclick="setTimerPreset(0, 1, 0)">1 分鐘</button>
-                    <button class="preset-btn" onclick="setTimerPreset(0, 5, 0)">5 分鐘</button>
-                    <button class="preset-btn" onclick="setTimerPreset(0, 10, 0)">10 分鐘</button>
-                    <button class="preset-btn" onclick="setTimerPreset(0, 25, 0)">25 分鐘</button>
+                    <button type="button" class="preset-btn" onclick="setTimerPreset(0, 1, 0)">1 分鐘</button>
+                    <button type="button" class="preset-btn" onclick="setTimerPreset(0, 5, 0)">5 分鐘</button>
+                    <button type="button" class="preset-btn" onclick="setTimerPreset(0, 10, 0)">10 分鐘</button>
+                    <button type="button" class="preset-btn" onclick="setTimerPreset(0, 25, 0)">25 分鐘</button>
                 </div>
             </div>
 
             <div class="timer-controls">
-                <button id="t-start-btn" class="t-ctrl-btn t-btn-start" onclick="toggleTimerRun()">開始</button>
-                <button id="t-lap-btn" class="t-ctrl-btn t-btn-lap" onclick="recordLap()" style="display: none;">分圈</button>
-                <button class="t-ctrl-btn t-btn-reset" onclick="resetTimer()">重置</button>
+                <button type="button" id="t-start-btn" class="t-ctrl-btn t-btn-start" onclick="toggleTimerRun()">開始</button>
+                <button type="button" id="t-lap-btn" class="t-ctrl-btn t-btn-lap" onclick="recordLap()" style="display: none;">分圈</button>
+                <button type="button" class="t-ctrl-btn t-btn-reset" onclick="resetTimer()">重置</button>
             </div>
 
             <div id="lap-list" class="lap-list" style="display: none;"></div>
         </div>
 
-        <!-- 圖卡 6：iOS 18 科學計算機 (整合單位換算) -->
+        <!-- 圖卡：iOS 18 科學計算機 (整合單位換算) -->
         <div class="content-card" id="card-calc">
             <h3><i class="fas fa-calculator" style="color: var(--ios-orange);"></i> 科學計算機</h3>
 
@@ -1277,75 +1758,78 @@
 
                 <!-- 上半部：6 欄 x 5 排科學按鍵 -->
                 <div class="ios18-sci-section">
-                    <button class="ios18-btn sci" onclick="ios18Paren('(')">(</button>
-                    <button class="ios18-btn sci" onclick="ios18Paren(')')">)</button>
-                    <button class="ios18-btn sci" onclick="ios18Mem('mc')">mc</button>
-                    <button class="ios18-btn sci" onclick="ios18Mem('m+')">m+</button>
-                    <button class="ios18-btn sci" onclick="ios18Mem('m-')">m-</button>
-                    <button class="ios18-btn sci" id="ios18-mr-btn" onclick="ios18Mem('mr')">mr</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Paren('(')">(</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Paren(')')">)</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Mem('mc')">mc</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Mem('m+')">m+</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Mem('m-')">m-</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-mr-btn" onclick="ios18Mem('mr')">mr</button>
 
-                    <button class="ios18-btn sci" id="ios18-2nd-btn" onclick="toggleIos2nd()">2ⁿᵈ</button>
-                    <button class="ios18-btn sci" onclick="ios18Unary('sq')">x²</button>
-                    <button class="ios18-btn sci" onclick="ios18Unary('cube')">x³</button>
-                    <button class="ios18-btn sci" onclick="ios18Binary('^')">xʸ</button>
-                    <button class="ios18-btn sci" id="ios18-exp-btn" onclick="ios18Unary('exp')">eˣ</button>
-                    <button class="ios18-btn sci" id="ios18-ten-btn" onclick="ios18Unary('tenpow')">10ˣ</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-2nd-btn" onclick="toggleIos2nd()">2ⁿᵈ</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Unary('sq')">x²</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Unary('cube')">x³</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Binary('^')">xʸ</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-exp-btn" onclick="ios18Unary('exp')">eˣ</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-ten-btn" onclick="ios18Unary('tenpow')">10ˣ</button>
 
-                    <button class="ios18-btn sci" onclick="ios18Unary('inv')">¹/ₓ</button>
-                    <button class="ios18-btn sci" onclick="ios18Unary('sqrt')">²√x</button>
-                    <button class="ios18-btn sci" onclick="ios18Unary('cbrt')">³√x</button>
-                    <button class="ios18-btn sci" onclick="ios18Binary('yroot')">ʸ√x</button>
-                    <button class="ios18-btn sci" id="ios18-ln-btn" onclick="ios18Unary('ln')">ln</button>
-                    <button class="ios18-btn sci" id="ios18-log-btn" onclick="ios18Unary('log10')">log₁₀</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Unary('inv')">¹/ₓ</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Unary('sqrt')">²√x</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Unary('cbrt')">³√x</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Binary('yroot')">ʸ√x</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-ln-btn" onclick="ios18Unary('ln')">ln</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-log-btn" onclick="ios18Unary('log10')">log₁₀</button>
 
-                    <button class="ios18-btn sci" onclick="ios18Unary('fact')">x!</button>
-                    <button class="ios18-btn sci" id="ios18-sin-btn" onclick="ios18Unary('sin')">sin</button>
-                    <button class="ios18-btn sci" id="ios18-cos-btn" onclick="ios18Unary('cos')">cos</button>
-                    <button class="ios18-btn sci" id="ios18-tan-btn" onclick="ios18Unary('tan')">tan</button>
-                    <button class="ios18-btn sci" onclick="ios18Const('e')"><i>e</i></button>
-                    <button class="ios18-btn sci" onclick="ios18EE()">EE</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Unary('fact')">x!</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-sin-btn" onclick="ios18Unary('sin')">sin</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-cos-btn" onclick="ios18Unary('cos')">cos</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-tan-btn" onclick="ios18Unary('tan')">tan</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Const('e')"><i>e</i></button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18EE()">EE</button>
 
-                    <button class="ios18-btn sci" onclick="ios18Rand()">Rand</button>
-                    <button class="ios18-btn sci" id="ios18-sinh-btn" onclick="ios18Unary('sinh')">sinh</button>
-                    <button class="ios18-btn sci" id="ios18-cosh-btn" onclick="ios18Unary('cosh')">cosh</button>
-                    <button class="ios18-btn sci" id="ios18-tanh-btn" onclick="ios18Unary('tanh')">tanh</button>
-                    <button class="ios18-btn sci" onclick="ios18Const('pi')">π</button>
-                    <button class="ios18-btn sci" id="ios18-rad-btn" onclick="toggleIosRad()">Rad</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Rand()">Rand</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-sinh-btn" onclick="ios18Unary('sinh')">sinh</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-cosh-btn" onclick="ios18Unary('cosh')">cosh</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-tanh-btn" onclick="ios18Unary('tanh')">tanh</button>
+                    <button type="button" class="ios18-btn sci" onclick="ios18Const('pi')">π</button>
+                    <button type="button" class="ios18-btn sci" id="ios18-rad-btn" onclick="toggleIosRad()">Rad</button>
                 </div>
 
                 <!-- 下半部：4 欄 x 5 排標準按鍵 -->
                 <div class="ios18-main-section">
-                    <button class="ios18-btn top-fn" onclick="ios18Backspace()"><i class="fas fa-delete-left"></i></button>
-                    <button class="ios18-btn top-fn" id="ios18-ac-btn" onclick="ios18Clear()">AC</button>
-                    <button class="ios18-btn top-fn" onclick="ios18Percent()">%</button>
-                    <button class="ios18-btn op" data-op="/" onclick="ios18Binary('/')">÷</button>
+                    <button type="button" class="ios18-btn top-fn" onclick="ios18Backspace()"><i class="fas fa-delete-left"></i></button>
+                    <button type="button" class="ios18-btn top-fn" id="ios18-ac-btn" onclick="ios18Clear()">AC</button>
+                    <button type="button" class="ios18-btn top-fn" onclick="ios18Percent()">%</button>
+                    <button type="button" class="ios18-btn op" data-op="/" onclick="ios18Binary('/')">÷</button>
 
-                    <button class="ios18-btn num" onclick="ios18Digit('7')">7</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('8')">8</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('9')">9</button>
-                    <button class="ios18-btn op" data-op="*" onclick="ios18Binary('*')">×</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('7')">7</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('8')">8</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('9')">9</button>
+                    <button type="button" class="ios18-btn op" data-op="*" onclick="ios18Binary('*')">×</button>
 
-                    <button class="ios18-btn num" onclick="ios18Digit('4')">4</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('5')">5</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('6')">6</button>
-                    <button class="ios18-btn op" data-op="-" onclick="ios18Binary('-')">−</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('4')">4</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('5')">5</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('6')">6</button>
+                    <button type="button" class="ios18-btn op" data-op="-" onclick="ios18Binary('-')">−</button>
 
-                    <button class="ios18-btn num" onclick="ios18Digit('1')">1</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('2')">2</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('3')">3</button>
-                    <button class="ios18-btn op" data-op="+" onclick="ios18Binary('+')">+</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('1')">1</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('2')">2</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('3')">3</button>
+                    <button type="button" class="ios18-btn op" data-op="+" onclick="ios18Binary('+')">+</button>
 
-                    <button class="ios18-btn num" onclick="ios18ToggleSign()">⁺/₋</button>
-                    <button class="ios18-btn num" onclick="ios18Digit('0')">0</button>
-                    <button class="ios18-btn num" onclick="ios18Decimal()">.</button>
-                    <button class="ios18-btn op" onclick="ios18Equals()">=</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18ToggleSign()">⁺/₋</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Digit('0')">0</button>
+                    <button type="button" class="ios18-btn num" onclick="ios18Decimal()">.</button>
+                    <button type="button" class="ios18-btn op" onclick="ios18Equals()">=</button>
                 </div>
             </div>
         </div>
 
-        <!-- 圖卡 7：2048 益智小遊戲 -->
+        <!-- 圖卡：2048 益智小遊戲 (需點擊啟動按鍵控制) -->
         <div class="content-card" id="card-2048" tabindex="0">
-            <h3><i class="fas fa-th-large" style="color: #edc22e;"></i> 2048 益智小遊戲</h3>
+            <h3>
+                <i class="fas fa-th-large" style="color: #edc22e;"></i> 2048 益智小遊戲
+                <span class="g2048-focus-badge" id="g2048-focus-badge">點擊棋盤啟動按鍵</span>
+            </h3>
             <div class="g2048-header">
                 <div class="g2048-scores">
                     <div class="g2048-score-box">
@@ -1370,16 +1854,60 @@
                     </div>
                 </div>
             </div>
-            <div class="g2048-hint">支援方向鍵 / WASD 或在棋盤上直接滑動合併方塊</div>
+            <div class="g2048-hint">電腦版請先點擊此遊戲區塊再使用方向鍵 / WASD 控制（手機可直接滑動）</div>
+        </div>
+
+        <!-- 圖卡：網路速度測試 (必須有真實連線才能使用，按下按鈕後才開始) -->
+        <div class="content-card" id="card-speedtest">
+            <h3><i class="fas fa-gauge-high" style="color: #00d2ff;"></i> 網路速度測試</h3>
+
+            <div class="speedtest-gauge-wrap">
+                <svg class="speedtest-svg" viewBox="0 0 200 115">
+                    <path class="speedtest-track" d="M 20 100 A 80 80 0 0 1 180 100"></path>
+                    <path id="st-progress-arc" class="speedtest-progress" d="M 20 100 A 80 80 0 0 1 180 100"></path>
+                </svg>
+                <div class="speedtest-readout">
+                    <div class="speedtest-num" id="st-main-num">0.0</div>
+                    <div class="speedtest-unit" id="st-main-unit">Mbps</div>
+                </div>
+            </div>
+
+            <div class="speedtest-metrics">
+                <div class="speedtest-metric-box">
+                    <div class="speedtest-metric-label"><i class="fas fa-wave-square"></i> 延遲 / 抖動</div>
+                    <div class="speedtest-metric-val" id="st-ping-val">-- ms</div>
+                </div>
+                <div class="speedtest-metric-box">
+                    <div class="speedtest-metric-label"><i class="fas fa-arrow-down" style="color:#00d2ff;"></i> 下載速度</div>
+                    <div class="speedtest-metric-val" id="st-down-val">-- Mbps</div>
+                </div>
+                <div class="speedtest-metric-box">
+                    <div class="speedtest-metric-label"><i class="fas fa-arrow-up" style="color:#34A853;"></i> 上傳速度</div>
+                    <div class="speedtest-metric-val" id="st-up-val">-- Mbps</div>
+                </div>
+            </div>
+
+            <button type="button" id="st-start-btn" class="speedtest-btn" onclick="startSpeedTest()">開始測速</button>
+            <div class="speedtest-status" id="st-status">已連線，點擊按鈕開始測試網路速度</div>
         </div>
 
     </div>
 
     <script>
         let allSearchItems = [];
-        let preventAutoDropdown = false; 
+        let preventAutoDropdown = false;
 
-        // --- 平滑捲動並強調圖卡 ---
+        // =========================================================
+        // 工具函式：HTML 跳脫與平滑捲動定位
+        // =========================================================
+        function escapeHtmlText(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function scrollToCard(cardId) {
             const card = document.getElementById(cardId);
             if (!card) return;
@@ -1388,6 +1916,657 @@
             setTimeout(() => {
                 card.classList.remove('highlight-flash');
             }, 1500);
+        }
+
+        // =========================================================
+        // 分類九宮格快速開啟引擎 (支援新增捷徑、新增分類與全站資料備份)
+        // =========================================================
+        const DEFAULT_APP_CATEGORIES = [
+            {
+                id: 'cat-school',
+                title: '學校專區',
+                icon: 'fas fa-graduation-cap',
+                color: '#ff6b6b',
+                isDefault: true,
+                items: [
+                    { name: '學校首頁', url: 'https://www.fhjh.tn.edu.tw/', icon: 'fas fa-school', color: '#ff6b6b' },
+                    { name: '翰林Teams', url: 'https://fhjhtn.teamslite.com.tw/v2/login.html', icon: 'fas fa-users', color: '#007bff' },
+                    { name: 'Classroom', url: 'https://classroom.google.com/', iosUrl: 'googleclassroom://', icon: 'fas fa-chalkboard', color: '#1a73e8' },
+                    { name: '數位聯絡簿', url: 'https://docs.google.com/spreadsheets/d/13dxNULJ4kTqaSN46Z8IgAbG2l3utWMVDxhEjNFEHdJg/edit', iosUrl: 'googlesheets://docs.google.com/spreadsheets/d/13dxNULJ4kTqaSN46Z8IgAbG2l3utWMVDxhEjNFEHdJg/edit', icon: 'fas fa-file-excel', color: '#1D6F42' },
+                    { name: 'BAND 群組', url: 'https://band.us/', iosUrl: 'bandapp://', icon: 'fas fa-b', color: '#00c73c' }
+                ]
+            },
+            {
+                id: 'cat-cloud',
+                title: '雲端與工具',
+                icon: 'fas fa-cloud',
+                color: '#00d2ff',
+                isDefault: true,
+                items: [
+                    { name: '快速便條紙', url: "javascript:scrollToCard('card-note')", icon: 'fas fa-sticky-note', color: '#FBBC04' },
+                    { name: '智慧計時器', url: "javascript:scrollToCard('card-timer')", icon: 'fas fa-stopwatch', color: '#00d2ff' },
+                    { name: '科學計算機', url: "javascript:scrollToCard('card-calc')", icon: 'fas fa-calculator', color: '#ff9f0a' },
+                    { name: '個人智慧日曆', url: "javascript:scrollToCard('card-calendar')", icon: 'far fa-calendar-alt', color: '#34A853' },
+                    { name: '網路測速', url: "javascript:scrollToCard('card-speedtest')", icon: 'fas fa-gauge-high', color: '#00d2ff' },
+                    { name: 'Google 翻譯', url: 'https://translate.google.com/', iosUrl: 'googletranslate://', icon: 'fas fa-language', color: '#4285F4' },
+                    { name: 'Google Keep', url: 'https://keep.google.com/', iosUrl: 'googlekeep://', icon: 'fas fa-lightbulb', color: '#FBBC04' },
+                    { name: '雲端硬碟', url: 'https://drive.google.com/', iosUrl: 'googledrive://', icon: 'fab fa-google-drive', color: '#4285F4' },
+                    { name: 'Gmail 信箱', url: 'https://mail.google.com/', iosUrl: 'googlegmail://', icon: 'fas fa-envelope', color: '#EA4335' },
+                    { name: 'Google 地圖', url: 'https://maps.google.com/', iosUrl: 'comgooglemaps://', icon: 'fas fa-map-location-dot', color: '#34A853' },
+                    { name: 'Google 文件', url: 'https://docs.google.com/', iosUrl: 'googledocs://', icon: 'fas fa-file-lines', color: '#2b579a' },
+                    { name: 'Google 試算表', url: 'https://docs.google.com/spreadsheets/', iosUrl: 'googlesheets://', icon: 'fas fa-table', color: '#107c41' },
+                    { name: '匯出備份', url: 'javascript:exportAllDashboardData()', icon: 'fas fa-download', color: '#00d2ff' },
+                    { name: '還原備份', url: 'javascript:triggerImportBackup()', icon: 'fas fa-upload', color: '#34A853' }
+                ]
+            },
+            {
+                id: 'cat-ai',
+                title: '寫程式 / AI',
+                icon: 'fas fa-code',
+                color: '#10a37f',
+                isDefault: true,
+                items: [
+                    { name: 'Gemini', url: 'https://gemini.google.com/', icon: 'fas fa-wand-magic-sparkles', color: '#4285F4' },
+                    { name: 'ChatGPT', url: 'https://chatgpt.com/', icon: 'fas fa-robot', color: '#10a37f' },
+                    { name: 'GitHub', url: 'https://github.com/', icon: 'fab fa-github', color: '#ffffff' },
+                    { name: 'Google Colab', url: 'https://colab.research.google.com/', icon: 'fas fa-laptop-code', color: '#F9AB00' },
+                    { name: 'Tinkercad', url: 'https://www.tinkercad.com/', icon: 'fas fa-cube', color: '#00A3E0' },
+                    { name: 'micro:bit', url: 'https://makecode.microbit.org/', icon: 'fas fa-microchip', color: '#00A699' },
+                    { name: 'CodeCombat', url: 'https://codecombat.com/', icon: 'fas fa-dragon', color: '#20b2aa' }
+                ]
+            },
+            {
+                id: 'cat-fun',
+                title: '休閒娛樂',
+                icon: 'fas fa-gamepad',
+                color: '#edc22e',
+                isDefault: true,
+                items: [
+                    { name: '2048 小遊戲', url: "javascript:scrollToCard('card-2048')", icon: 'fas fa-th-large', color: '#edc22e' },
+                    { name: 'YouTube', url: 'https://www.youtube.com/', iosUrl: 'youtube://', icon: 'fab fa-youtube', color: '#FF0000' },
+                    { name: '三角洲行動', url: 'https://www.playdeltaforce.com/events/hq/zh-tw/index.html', icon: 'fas fa-shield-halved', color: '#00d2ff' },
+                    { name: 'Deadshot.io', url: 'https://deadshot.io/', icon: 'fas fa-crosshairs', color: '#ff4757' },
+                    { name: 'GeoFS 飛行', url: 'https://www.geo-fs.com', icon: 'fas fa-plane', color: '#2e9cca' },
+                    { name: 'Steam 商店', url: 'https://store.steampowered.com/', icon: 'fab fa-steam', color: '#66c0f4' },
+                    { name: 'CrazyGames', url: 'https://www.crazygames.com/', icon: 'fas fa-gamepad', color: '#FF6600' },
+                    { name: '遊戲天堂', url: 'https://www.i-gamer.net/', icon: 'fas fa-play-circle', color: '#00A1D6' },
+                    { name: 'Scratch', url: 'https://scratch.mit.edu/', icon: 'fas fa-cat', color: '#F7A226' },
+                    { name: 'Chunkbase', url: 'https://www.chunkbase.com/apps/slime-finder#seed=-5535997839764821991&platform=java&x=0&z=0&zoom=1', icon: 'fas fa-map', color: '#55FF55' },
+                    { name: 'Poki', url: 'https://poki.com/zh', icon: 'fas fa-smile', color: '#FFC107' }
+                ]
+            },
+            {
+                id: 'cat-social',
+                title: '社群媒體',
+                icon: 'fas fa-users',
+                color: '#E1306C',
+                isDefault: true,
+                items: [
+                    { name: 'Instagram', url: 'https://www.instagram.com/', iosUrl: 'instagram://', icon: 'fab fa-instagram', color: '#E1306C' },
+                    { name: 'Facebook', url: 'https://www.facebook.com/', iosUrl: 'fb://', icon: 'fab fa-facebook', color: '#1877F2' },
+                    { name: 'Messenger', url: 'https://www.messenger.com/', iosUrl: 'fb-messenger://', icon: 'fab fa-facebook-messenger', color: '#00B2FF' }
+                ]
+            }
+        ];
+
+        function getAppCategories() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('dashboard_app_categories'));
+                if (Array.isArray(saved) && saved.length > 0) return saved;
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_APP_CATEGORIES));
+        }
+
+        function saveAppCategories(categories) {
+            localStorage.setItem('dashboard_app_categories', JSON.stringify(categories));
+            renderAppLauncherCards();
+            initSearchDatabase();
+        }
+
+        function executeAppActionUrl(url) {
+            if (url === 'javascript:exportAllDashboardData()') {
+                exportAllDashboardData();
+                return true;
+            }
+            if (url === 'javascript:triggerImportBackup()') {
+                triggerImportBackup();
+                return true;
+            }
+            const scrollMatch = url.match(/scrollToCard\(['"]([^'"]+)['"]\)/);
+            if (scrollMatch && scrollMatch[1]) {
+                scrollToCard(scrollMatch[1]);
+                return true;
+            }
+            return false;
+        }
+
+        function launchAppItem(item) {
+            if (!item || !item.url) return;
+            if (item.url.startsWith('javascript:')) {
+                executeAppActionUrl(item.url);
+                return;
+            }
+            saveToSearchHistory(item.name, item.url, item.iosUrl || '', item.icon, item.color);
+            if (item.iosUrl) {
+                smartRedirect(item.url, item.iosUrl);
+            } else {
+                window.open(item.url, '_self');
+            }
+        }
+
+        function renderAppLauncherCards() {
+            const mount = document.getElementById('app-launcher-cards-mount');
+            if (!mount) return;
+            mount.innerHTML = '';
+
+            const categories = getAppCategories();
+
+            categories.forEach((cat, catIndex) => {
+                const card = document.createElement('div');
+                card.className = 'content-card';
+                card.id = cat.id || `app-cat-${catIndex}`;
+
+                // 標題列
+                const header = document.createElement('div');
+                header.className = 'app-card-header';
+                header.innerHTML = `
+                    <h3><i class="${cat.icon || 'fas fa-folder'}" style="color: ${cat.color || '#00d2ff'};"></i> ${escapeHtmlText(cat.title)}</h3>
+                `;
+                if (!cat.isDefault) {
+                    const delCatBtn = document.createElement('button');
+                    delCatBtn.type = 'button';
+                    delCatBtn.className = 'app-card-del-btn';
+                    delCatBtn.title = '刪除此分類圖卡';
+                    delCatBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                    delCatBtn.onclick = () => deleteAppCategory(catIndex);
+                    header.appendChild(delCatBtn);
+                }
+                card.appendChild(header);
+
+                // 九宮格容器
+                const grid = document.createElement('div');
+                grid.className = 'app-grid-3x3';
+
+                (cat.items || []).forEach((item, itemIndex) => {
+                    const tile = document.createElement('div');
+                    tile.className = 'app-tile';
+                    tile.title = item.name;
+                    tile.onclick = () => launchAppItem(item);
+
+                    tile.innerHTML = `
+                        <div class="app-tile-icon">
+                            <i class="${item.icon || 'fas fa-link'}" style="color: ${item.color || '#00d2ff'};"></i>
+                        </div>
+                        <div class="app-tile-name">${escapeHtmlText(item.name)}</div>
+                    `;
+
+                    // 刪除單一捷徑按鈕
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.className = 'app-tile-remove';
+                    rmBtn.title = '移除捷徑';
+                    rmBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    rmBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        deleteAppTile(catIndex, itemIndex);
+                    };
+                    tile.appendChild(rmBtn);
+                    grid.appendChild(tile);
+                });
+
+                // 每個九宮格最後面固定一顆「＋ 新增捷徑」方塊
+                const addTile = document.createElement('div');
+                addTile.className = 'app-tile add-tile';
+                addTile.onclick = () => openAddAppModal('item', catIndex);
+                addTile.innerHTML = `
+                    <div class="app-tile-icon"><i class="fas fa-plus"></i></div>
+                    <div class="app-tile-name">新增捷徑</div>
+                `;
+                grid.appendChild(addTile);
+
+                card.appendChild(grid);
+                mount.appendChild(card);
+            });
+
+            // 最後一張：獨立的「＋ 新增分類九宮格圖卡」
+            const addCatCard = document.createElement('div');
+            addCatCard.className = 'content-card add-category-card';
+            addCatCard.onclick = () => openAddAppModal('category', -1);
+            addCatCard.innerHTML = `
+                <i class="fas fa-folder-plus"></i>
+                <div style="font-size: 16px; font-weight: bold;">新增分類九宮格</div>
+                <div style="font-size: 12px; opacity: 0.6;">建立自訂應用程式群組圖卡</div>
+            `;
+            mount.appendChild(addCatCard);
+        }
+
+        // --- 新增捷徑 / 新增分類彈窗控制 ---
+        let addModalMode = 'item';
+        let addModalTargetCatIndex = 0;
+
+        function openAddAppModal(mode, catIndex) {
+            addModalMode = mode;
+            addModalTargetCatIndex = catIndex;
+
+            const titleEl = document.getElementById('add-app-modal-title');
+            const nameLabel = document.getElementById('add-app-name-label');
+            const nameInput = document.getElementById('add-app-name-input');
+            const urlField = document.getElementById('add-app-url-field');
+            const urlInput = document.getElementById('add-app-url-input');
+
+            nameInput.value = '';
+            urlInput.value = '';
+
+            if (mode === 'category') {
+                titleEl.textContent = '新增分類九宮格圖卡';
+                nameLabel.textContent = '分類名稱';
+                nameInput.placeholder = '例如：常用網站、學習資源...';
+                urlField.style.display = 'none';
+            } else {
+                const cats = getAppCategories();
+                const catName = cats[catIndex] ? cats[catIndex].title : '';
+                titleEl.textContent = `新增捷徑至「${catName}」`;
+                nameLabel.textContent = '應用名稱';
+                nameInput.placeholder = '例如：YouTube、學習網站...';
+                urlField.style.display = 'flex';
+            }
+
+            document.getElementById('add-app-modal').classList.add('active');
+            setTimeout(() => nameInput.focus(), 50);
+        }
+
+        function closeAddAppModal() {
+            document.getElementById('add-app-modal').classList.remove('active');
+        }
+
+        function confirmAddAppItem() {
+            const nameInput = document.getElementById('add-app-name-input');
+            const urlInput = document.getElementById('add-app-url-input');
+            const nameVal = nameInput.value.trim();
+            const iconRaw = document.getElementById('add-app-icon-select').value.split('|');
+            const iconClass = iconRaw[0] || 'fas fa-globe';
+            const iconColor = iconRaw[1] || '#00d2ff';
+
+            if (!nameVal) {
+                nameInput.style.borderColor = '#ff4757';
+                nameInput.focus();
+                return;
+            }
+            nameInput.style.borderColor = '';
+
+            const categories = getAppCategories();
+
+            if (addModalMode === 'category') {
+                categories.push({
+                    id: 'cat-custom-' + Date.now(),
+                    title: nameVal,
+                    icon: iconClass,
+                    color: iconColor,
+                    isDefault: false,
+                    items: []
+                });
+            } else {
+                let urlVal = urlInput.value.trim();
+                if (!urlVal) {
+                    urlInput.style.borderColor = '#ff4757';
+                    urlInput.focus();
+                    return;
+                }
+                urlInput.style.borderColor = '';
+                if (!/^https?:\/\//i.test(urlVal) && !urlVal.startsWith('javascript:')) {
+                    urlVal = 'https://' + urlVal;
+                }
+                if (categories[addModalTargetCatIndex]) {
+                    categories[addModalTargetCatIndex].items.push({
+                        name: nameVal,
+                        url: urlVal,
+                        icon: iconClass,
+                        color: iconColor
+                    });
+                }
+            }
+
+            saveAppCategories(categories);
+            closeAddAppModal();
+        }
+
+        function deleteAppTile(catIndex, itemIndex) {
+            const categories = getAppCategories();
+            const item = categories[catIndex]?.items[itemIndex];
+            if (!item) return;
+            categories[catIndex].items.splice(itemIndex, 1);
+            saveAppCategories(categories);
+        }
+
+        function deleteAppCategory(catIndex) {
+            const categories = getAppCategories();
+            const cat = categories[catIndex];
+            if (!cat) return;
+            categories.splice(catIndex, 1);
+            saveAppCategories(categories);
+        }
+
+        // =========================================================
+        // 全站個人資料一鍵匯出與還原 (JSON 備份)
+        // =========================================================
+        function triggerImportBackup() {
+            const input = document.getElementById('import-backup-input');
+            if (input) input.click();
+        }
+
+        function exportAllDashboardData() {
+            const backupData = {
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                data: {
+                    appCategories: localStorage.getItem('dashboard_app_categories') || '',
+                    quickNote: localStorage.getItem('dashboard_quick_note') || '',
+                    calendarMemos: localStorage.getItem('dashboard_std_cal_memos') || '{}',
+                    customCalendarUrl: localStorage.getItem('dashboard_custom_calendar_url') || '',
+                    customSchedule: localStorage.getItem('dashboard_custom_schedule') || '',
+                    best2048: localStorage.getItem('dashboard_2048_best') || '0',
+                    searchHistory: localStorage.getItem('dashboard_search_history') || '[]'
+                }
+            };
+
+            const jsonStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `智慧主控台備份_${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importAllDashboardData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !parsed.data) return;
+
+                    const d = parsed.data;
+                    if (d.appCategories) localStorage.setItem('dashboard_app_categories', d.appCategories);
+                    if (d.quickNote !== undefined) localStorage.setItem('dashboard_quick_note', d.quickNote);
+                    if (d.calendarMemos !== undefined) localStorage.setItem('dashboard_std_cal_memos', d.calendarMemos);
+                    if (d.customCalendarUrl !== undefined) localStorage.setItem('dashboard_custom_calendar_url', d.customCalendarUrl);
+                    if (d.customSchedule) localStorage.setItem('dashboard_custom_schedule', d.customSchedule);
+                    else localStorage.removeItem('dashboard_custom_schedule');
+                    if (d.best2048 !== undefined) localStorage.setItem('dashboard_2048_best', d.best2048);
+                    if (d.searchHistory !== undefined) localStorage.setItem('dashboard_search_history', d.searchHistory);
+
+                    location.reload();
+                } catch (err) {
+                    // 忽略無效 JSON
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================
+        // 班級課表 Excel 匯入 / 下載模板 / 匯出 Excel 引擎 (預設不顯示)
+        // =========================================================
+        function initSchedule() {
+            let saved = null;
+            try {
+                saved = JSON.parse(localStorage.getItem('dashboard_custom_schedule'));
+            } catch (e) {}
+            renderScheduleTable(saved);
+        }
+
+        function renderScheduleTable(data) {
+            const emptyEl = document.getElementById('schedule-empty-state');
+            const tableWrap = document.getElementById('schedule-table-wrap');
+            const clearBtn = document.getElementById('schedule-clear-btn');
+            const exportBtn = document.getElementById('schedule-export-btn');
+            const thead = document.getElementById('schedule-thead');
+            const tbody = document.getElementById('schedule-tbody');
+            const statusEl = document.getElementById('schedule-status-text');
+            if (!thead || !tbody) return;
+
+            if (!data || !data.headers || !data.rows || data.rows.length === 0) {
+                if (emptyEl) emptyEl.style.display = 'flex';
+                if (tableWrap) tableWrap.style.display = 'none';
+                if (clearBtn) clearBtn.style.display = 'none';
+                if (exportBtn) exportBtn.style.display = 'none';
+                if (statusEl) {
+                    statusEl.textContent = '尚未匯入課表';
+                    statusEl.style.color = '';
+                }
+                thead.innerHTML = '';
+                tbody.innerHTML = '';
+                return;
+            }
+
+            if (emptyEl) emptyEl.style.display = 'none';
+            if (tableWrap) tableWrap.style.display = 'block';
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+            if (exportBtn) exportBtn.style.display = 'inline-flex';
+
+            const headers = data.headers;
+            const colCount = headers.length;
+
+            // 渲染表頭
+            thead.innerHTML = '';
+            const trHead = document.createElement('tr');
+            headers.forEach((h, idx) => {
+                const th = document.createElement('th');
+                if (idx === 0) th.className = 'time-label';
+                th.textContent = h ?? '';
+                trHead.appendChild(th);
+            });
+            thead.appendChild(trHead);
+
+            // 渲染內容列
+            tbody.innerHTML = '';
+            data.rows.forEach(row => {
+                if (!row || row.length === 0) return;
+                const tr = document.createElement('tr');
+
+                const nonEmptyCells = row.filter(c => String(c ?? '').trim() !== '');
+                const isLunchRow = row[0] === 'LUNCH' || (nonEmptyCells.length === 1 && /午餐|午休/.test(String(nonEmptyCells[0])));
+
+                if (isLunchRow) {
+                    tr.className = 'lunch-break';
+                    const td = document.createElement('td');
+                    td.colSpan = colCount;
+                    td.textContent = row[0] === 'LUNCH' ? row[1] : nonEmptyCells[0];
+                    tr.appendChild(td);
+                } else {
+                    for (let i = 0; i < colCount; i++) {
+                        const td = document.createElement('td');
+                        if (i === 0) td.className = 'time-label';
+                        td.textContent = row[i] ?? '';
+                        tr.appendChild(td);
+                    }
+                }
+                tbody.appendChild(tr);
+            });
+
+            if (statusEl) {
+                statusEl.textContent = data.sourceName ? `目前：${data.sourceName}` : '已匯入課表';
+                statusEl.style.color = '';
+            }
+        }
+
+        function handleScheduleExcelUpload(event) {
+            const file = event.target.files[0];
+            const statusEl = document.getElementById('schedule-status-text');
+            if (!file) return;
+
+            if (typeof XLSX === 'undefined') {
+                if (statusEl) {
+                    statusEl.textContent = '⚠️ Excel 解析元件尚未載入，請確認網路連線';
+                    statusEl.style.color = '#ff4757';
+                }
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+
+                    const rawMatrix = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+                    const cleanMatrix = rawMatrix.filter(row => row.some(cell => String(cell).trim() !== ''));
+
+                    if (cleanMatrix.length < 2) {
+                        if (statusEl) {
+                            statusEl.textContent = '⚠️ 檔案內容過少，需包含表頭與課程列';
+                            statusEl.style.color = '#ff4757';
+                        }
+                        return;
+                    }
+
+                    const headers = cleanMatrix[0].map(c => String(c).trim());
+                    const rows = cleanMatrix.slice(1).map(row => row.map(c => String(c).trim()));
+
+                    const scheduleObj = {
+                        headers: headers,
+                        rows: rows,
+                        sourceName: file.name
+                    };
+
+                    localStorage.setItem('dashboard_custom_schedule', JSON.stringify(scheduleObj));
+                    renderScheduleTable(scheduleObj);
+                } catch (err) {
+                    if (statusEl) {
+                        statusEl.textContent = '❌ 讀取失敗，請確認是否為有效 Excel 檔';
+                        statusEl.style.color = '#ff4757';
+                    }
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function downloadScheduleTemplate() {
+            const statusEl = document.getElementById('schedule-status-text');
+            if (typeof XLSX === 'undefined') {
+                if (statusEl) {
+                    statusEl.textContent = '⚠️ Excel 元件尚未載入，請確認網路連線';
+                    statusEl.style.color = '#ff4757';
+                }
+                return;
+            }
+
+            const templateMatrix = [
+                ['節', '週一', '週二', '週三', '週四', '週五'],
+                ['1', '國文', '英文', '數學', '自然', '社會'],
+                ['2', '數學', '國文', '英文', '體育', '國文'],
+                ['3', '英文', '數學', '自然', '音樂', '美術'],
+                ['4', '資訊科技', '歷史', '地理', '公民', '班會'],
+                ['🍽️ 午餐與午休 (11:55 - 13:25) 💤'],
+                ['5', '理化', '生活科技', '表演藝術', '數學', '英文'],
+                ['6', '社團活動', '國文', '數學', '自然', '童軍'],
+                ['7', '體育', '英文', '國文', '健康教育', '輔導'],
+                ['8', '第八節輔導', '第八節輔導', '第八節輔導', '第八節輔導', '第八節輔導']
+            ];
+
+            const ws = XLSX.utils.aoa_to_sheet(templateMatrix);
+            ws['!cols'] = [
+                { wch: 8 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '班級課表');
+            XLSX.writeFile(wb, '班級課表模板.xlsx');
+
+            if (statusEl) {
+                const prevText = statusEl.textContent;
+                const prevColor = statusEl.style.color;
+                statusEl.textContent = '✅ 已下載「班級課表模板.xlsx」';
+                statusEl.style.color = '#7bed9f';
+                setTimeout(() => {
+                    statusEl.textContent = prevText;
+                    statusEl.style.color = prevColor;
+                }, 2500);
+            }
+        }
+
+        function exportScheduleToExcel() {
+            const statusEl = document.getElementById('schedule-status-text');
+            let saved = null;
+            try {
+                saved = JSON.parse(localStorage.getItem('dashboard_custom_schedule'));
+            } catch (e) {}
+
+            if (!saved || !saved.headers || !saved.rows || saved.rows.length === 0) return;
+            if (typeof XLSX === 'undefined') {
+                if (statusEl) {
+                    statusEl.textContent = '⚠️ Excel 元件尚未載入，請確認網路連線';
+                    statusEl.style.color = '#ff4757';
+                }
+                return;
+            }
+
+            const exportMatrix = [saved.headers];
+            saved.rows.forEach(row => {
+                if (row[0] === 'LUNCH') {
+                    exportMatrix.push([row[1] || '🍽️ 午餐與午休 💤']);
+                } else {
+                    exportMatrix.push(row);
+                }
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(exportMatrix);
+            ws['!cols'] = saved.headers.map((_, idx) => ({ wch: idx === 0 ? 8 : 14 }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '班級課表');
+
+            const baseName = (saved.sourceName || '班級課表').replace(/\.(xlsx|xls|csv)$/i, '');
+            const fileName = `${baseName}_匯出.xlsx`;
+            XLSX.writeFile(wb, fileName);
+
+            if (statusEl) {
+                const prevText = statusEl.textContent;
+                const prevColor = statusEl.style.color;
+                statusEl.textContent = `✅ 已匯出「${fileName}」`;
+                statusEl.style.color = '#7bed9f';
+                setTimeout(() => {
+                    statusEl.textContent = prevText;
+                    statusEl.style.color = prevColor;
+                }, 2500);
+            }
+        }
+
+        let clearScheduleConfirmPending = false;
+        function clearScheduleData() {
+            const statusEl = document.getElementById('schedule-status-text');
+            if (!clearScheduleConfirmPending) {
+                clearScheduleConfirmPending = true;
+                if (statusEl) {
+                    statusEl.textContent = '⚠️ 再按一次「清除」確認刪除課表';
+                    statusEl.style.color = '#ff4757';
+                }
+                setTimeout(() => {
+                    if (clearScheduleConfirmPending) {
+                        clearScheduleConfirmPending = false;
+                        initSchedule();
+                    }
+                }, 2500);
+                return;
+            }
+            clearScheduleConfirmPending = false;
+            localStorage.removeItem('dashboard_custom_schedule');
+            renderScheduleTable(null);
         }
 
         // =========================================================
@@ -1537,7 +2716,6 @@
             selectStdDate(formatDateKey(stdCalYear, stdCalMonth, now.getDate()));
         }
 
-        // --- 空白自訂網址日曆邏輯 ---
         function extractCalendarUrl(rawInput) {
             const trimmed = rawInput.trim();
             if (!trimmed) return '';
@@ -1602,22 +2780,12 @@
         // =========================================================
         let startupJumpTargetCard = 'card-note';
 
-        function escapeHtmlText(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
         function checkAndShowStartupAlert() {
             const noteContent = (localStorage.getItem('dashboard_quick_note') || '').trim();
             const calMemos = getStdCalMemos();
 
             const now = new Date();
             const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-
-            // 僅檢查「當天」是否有行事曆備忘
             const todayCalText = (calMemos[todayKey] || '').trim();
 
             const hasTodayCalAlert = todayCalText.length > 0;
@@ -1670,13 +2838,17 @@
         }
 
         document.addEventListener('keydown', function(e) {
-            const modal = document.getElementById('startup-alert-modal');
-            if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
-                closeStartupAlert();
+            if (e.key === 'Escape') {
+                const startupModal = document.getElementById('startup-alert-modal');
+                const addAppModal = document.getElementById('add-app-modal');
+                if (startupModal && startupModal.classList.contains('active')) closeStartupAlert();
+                if (addAppModal && addAppModal.classList.contains('active')) closeAddAppModal();
             }
         });
 
-        // --- 快速便條紙邏輯 ---
+        // =========================================================
+        // 快速便條紙邏輯 (即時自動儲存、複製與雙擊確認清空)
+        // =========================================================
         function initQuickNote() {
             const savedNote = localStorage.getItem('dashboard_quick_note');
             if (savedNote !== null) {
@@ -1698,20 +2870,37 @@
         function copyQuickNote() {
             const noteArea = document.getElementById('quick-note-area');
             if (!noteArea.value) return;
-            navigator.clipboard.writeText(noteArea.value).then(() => {
-                const statusEl = document.getElementById('note-status');
-                statusEl.textContent = '✅ 已複製到剪貼簿！';
-                setTimeout(() => { statusEl.textContent = '已自動同步儲存'; }, 1500);
-            });
+            noteArea.select();
+            document.execCommand('copy');
+            const statusEl = document.getElementById('note-status');
+            statusEl.textContent = '✅ 已複製到剪貼簿！';
+            setTimeout(() => { statusEl.textContent = '已自動同步儲存'; }, 1500);
         }
 
+        let clearNoteConfirmPending = false;
         function clearQuickNote() {
             const noteArea = document.getElementById('quick-note-area');
+            const statusEl = document.getElementById('note-status');
             if (!noteArea.value) return;
-            if (confirm('確定要清空所有便條紙內容嗎？')) {
-                noteArea.value = '';
-                saveQuickNote();
+
+            if (!clearNoteConfirmPending) {
+                clearNoteConfirmPending = true;
+                statusEl.textContent = '⚠️ 再按一次「清空」確認刪除內容';
+                statusEl.style.color = '#ff4757';
+                setTimeout(() => {
+                    if (clearNoteConfirmPending) {
+                        clearNoteConfirmPending = false;
+                        statusEl.textContent = '已自動同步儲存';
+                        statusEl.style.color = '';
+                    }
+                }, 2500);
+                return;
             }
+
+            clearNoteConfirmPending = false;
+            statusEl.style.color = '';
+            noteArea.value = '';
+            saveQuickNote();
         }
 
         // =========================================================
@@ -2151,7 +3340,9 @@
             update18Display();
         }
 
-        // --- 計時器與碼錶邏輯 ---
+        // =========================================================
+        // 智慧計時器與碼錶邏輯
+        // =========================================================
         let timerMode = 'countdown';
         let timerInterval = null;
         let isTimerRunning = false;
@@ -2285,7 +3476,7 @@
                             isTimerRunning = false;
                             updateStartBtnUI(false);
                             playBeepSound();
-                            setTimeout(() => alert('⏰ 倒數計時結束！'), 100);
+                            document.getElementById('timer-display').innerHTML = `⏰ 時間到！<span class="timer-ms"></span>`;
                         } else {
                             renderCountdown(remainingMs);
                         }
@@ -2329,7 +3520,7 @@
         }
 
         // =========================================================
-        // 2048 益智小遊戲引擎
+        // 2048 益智小遊戲引擎 (電腦版需點擊啟動按鍵控制)
         // =========================================================
         let board2048 = [];
         let score2048 = 0;
@@ -2337,6 +3528,17 @@
         let won2048Acknowledged = false;
         let is2048GameOver = false;
         let newTilePos2048 = null;
+        let is2048Active = false;
+
+        function set2048ActiveState(active) {
+            is2048Active = active;
+            const card = document.getElementById('card-2048');
+            const badge = document.getElementById('g2048-focus-badge');
+            if (!card || !badge) return;
+
+            card.classList.toggle('g2048-focused', active);
+            badge.textContent = active ? '⌨️ 按鍵控制中 (Esc退出)' : '點擊棋盤啟動按鍵';
+        }
 
         function init2048Game() {
             board2048 = [
@@ -2453,7 +3655,6 @@
         }
 
         function check2048Status() {
-            // 檢查是否達成 2048
             if (!won2048Acknowledged) {
                 for (let r = 0; r < 4; r++) {
                     for (let c = 0; c < 4; c++) {
@@ -2467,7 +3668,6 @@
                 }
             }
 
-            // 檢查是否還有可移動步數
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 4; c++) {
                     if (board2048[r][c] === 0) return;
@@ -2483,12 +3683,30 @@
         }
 
         function setup2048Controls() {
-            // 鍵盤方向鍵與 WASD（僅在未聚焦於任何輸入框或搜尋下拉選單時觸發）
+            const card = document.getElementById('card-2048');
+            const wrap = document.getElementById('g2048-board-wrap');
+            if (!card || !wrap) return;
+
+            document.addEventListener('click', function(e) {
+                if (card.contains(e.target)) {
+                    set2048ActiveState(true);
+                } else {
+                    set2048ActiveState(false);
+                }
+            });
+
             document.addEventListener('keydown', function(e) {
+                if (!is2048Active) return;
+
+                if (e.key === 'Escape') {
+                    set2048ActiveState(false);
+                    return;
+                }
+
                 const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
                 if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-                if (document.getElementById('search-dropdown').classList.contains('active')) return;
                 if (document.getElementById('startup-alert-modal').classList.contains('active')) return;
+                if (document.getElementById('add-app-modal').classList.contains('active')) return;
 
                 const keyMap = {
                     ArrowLeft: 'left', a: 'left', A: 'left',
@@ -2502,12 +3720,10 @@
                 }
             });
 
-            // 觸控與滑鼠拖曳滑動支援
-            const wrap = document.getElementById('g2048-board-wrap');
-            if (!wrap) return;
             let startX = 0, startY = 0;
 
             wrap.addEventListener('touchstart', e => {
+                set2048ActiveState(true);
                 if (e.touches.length > 0) {
                     startX = e.touches[0].clientX;
                     startY = e.touches[0].clientY;
@@ -2526,6 +3742,7 @@
             }, { passive: true });
 
             wrap.addEventListener('mousedown', e => {
+                set2048ActiveState(true);
                 startX = e.clientX;
                 startY = e.clientY;
             });
@@ -2540,7 +3757,155 @@
             });
         }
 
-        // --- 搜尋歷史資料庫管理 ---
+        // =========================================================
+        // 網路速度測試引擎 (僅限真實網路連線使用，按下按鈕才開始)
+        // =========================================================
+        let isSpeedTesting = false;
+
+        function setSpeedGauge(mbps, color = '#00d2ff') {
+            const arc = document.getElementById('st-progress-arc');
+            const numEl = document.getElementById('st-main-num');
+            if (!arc || !numEl) return;
+
+            numEl.textContent = mbps.toFixed(1);
+            arc.style.stroke = color;
+
+            const maxScale = 500;
+            const ratio = Math.min(1, Math.log10(mbps + 1) / Math.log10(maxScale + 1));
+            const offset = 251.3 * (1 - ratio);
+            arc.style.strokeDashoffset = offset.toFixed(1);
+        }
+
+        function updateSpeedTestOnlineState() {
+            if (isSpeedTesting) return;
+            const btn = document.getElementById('st-start-btn');
+            const statusEl = document.getElementById('st-status');
+            if (!btn || !statusEl) return;
+
+            if (navigator.onLine) {
+                btn.disabled = false;
+                if (btn.textContent === '目前無網路連線') btn.textContent = '開始測速';
+                if (statusEl.textContent.includes('無網路連線')) {
+                    statusEl.textContent = '已連線，點擊按鈕開始測試網路速度';
+                    statusEl.style.color = 'rgba(255, 255, 255, 0.55)';
+                }
+            } else {
+                btn.disabled = true;
+                btn.textContent = '目前無網路連線';
+                statusEl.textContent = '⚠️ 目前無網路連線，需連上網際網路才能進行測速';
+                statusEl.style.color = '#ff7675';
+            }
+        }
+
+        window.addEventListener('online', updateSpeedTestOnlineState);
+        window.addEventListener('offline', updateSpeedTestOnlineState);
+
+        async function startSpeedTest() {
+            if (isSpeedTesting) return;
+
+            const btn = document.getElementById('st-start-btn');
+            const statusEl = document.getElementById('st-status');
+            const pingEl = document.getElementById('st-ping-val');
+            const downEl = document.getElementById('st-down-val');
+            const upEl = document.getElementById('st-up-val');
+
+            if (!navigator.onLine) {
+                updateSpeedTestOnlineState();
+                return;
+            }
+
+            isSpeedTesting = true;
+            btn.disabled = true;
+            btn.textContent = '測速進行中...';
+            statusEl.style.color = 'rgba(255, 255, 255, 0.75)';
+            pingEl.textContent = '-- ms';
+            downEl.textContent = '-- Mbps';
+            upEl.textContent = '-- Mbps';
+            setSpeedGauge(0, '#00d2ff');
+
+            try {
+                // 1. 測試 Ping 與抖動 (Jitter)
+                statusEl.textContent = '正在連線至測速伺服器並量測延遲...';
+                const pings = [];
+                for (let i = 0; i < 4; i++) {
+                    const t0 = performance.now();
+                    const res = await fetch(`https://speed.cloudflare.com/__down?bytes=0&r=${Date.now()}_${i}`, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('server_unreachable');
+                    pings.push(performance.now() - t0);
+                }
+                const avgPing = Math.round(pings.reduce((a, b) => a + b, 0) / pings.length);
+                const jitter = Math.round(Math.max(...pings) - Math.min(...pings));
+                pingEl.textContent = `${avgPing} ms / ${jitter}ms`;
+
+                // 2. 測試下載速度
+                statusEl.textContent = '正在測試下載速度...';
+                const downloadChunks = [1500000, 4000000, 8000000];
+                let totalDownBits = 0;
+                let totalDownSec = 0;
+                let finalDownMbps = 0;
+
+                for (const bytes of downloadChunks) {
+                    const t0 = performance.now();
+                    const res = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&r=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('download_failed');
+                    const buffer = await res.arrayBuffer();
+                    const sec = Math.max(0.01, (performance.now() - t0) / 1000);
+
+                    totalDownBits += buffer.byteLength * 8;
+                    totalDownSec += sec;
+                    finalDownMbps = (totalDownBits / totalDownSec) / 1e6;
+
+                    setSpeedGauge(finalDownMbps, '#00d2ff');
+                    downEl.textContent = `${finalDownMbps.toFixed(1)} Mbps`;
+                }
+
+                // 3. 測試上傳速度 (僅在下載完成後才開始上傳測試)
+                statusEl.textContent = '正在測試上傳速度...';
+                const uploadSizes = [500000, 1500000];
+                let totalUpBits = 0;
+                let totalUpSec = 0;
+                let finalUpMbps = 0;
+
+                for (const size of uploadSizes) {
+                    const payload = new Uint8Array(size);
+                    const t0 = performance.now();
+                    const res = await fetch('https://speed.cloudflare.com/__up', {
+                        method: 'POST',
+                        body: payload,
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) throw new Error('upload_failed');
+                    const sec = Math.max(0.01, (performance.now() - t0) / 1000);
+
+                    totalUpBits += size * 8;
+                    totalUpSec += sec;
+                    finalUpMbps = (totalUpBits / totalUpSec) / 1e6;
+
+                    setSpeedGauge(finalUpMbps, '#34A853');
+                    upEl.textContent = `${finalUpMbps.toFixed(1)} Mbps`;
+                }
+
+                setSpeedGauge(finalDownMbps, '#00d2ff');
+                statusEl.textContent = '測速完成（節點：Cloudflare Edge）';
+                statusEl.style.color = '#7bed9f';
+            } catch (err) {
+                setSpeedGauge(0, '#ff4757');
+                statusEl.textContent = '❌ 無法連線至測速伺服器，請檢查網路連線後再試';
+                statusEl.style.color = '#ff7675';
+            } finally {
+                isSpeedTesting = false;
+                if (navigator.onLine) {
+                    btn.disabled = false;
+                    btn.textContent = '重新測速';
+                } else {
+                    updateSpeedTestOnlineState();
+                }
+            }
+        }
+
+        // =========================================================
+        // 搜尋歷史資料庫與 Flow Launcher 智慧搜尋框邏輯
+        // =========================================================
         function getSearchHistory() {
             try {
                 return JSON.parse(localStorage.getItem('dashboard_search_history')) || [];
@@ -2550,11 +3915,11 @@
         }
 
         function saveToSearchHistory(title, url, iosUrl = '', icon = 'fas fa-history', color = '#888') {
-            if (!title || !url) return;
+            if (!title || !url || url.startsWith('javascript:')) return;
             let history = getSearchHistory();
-            
+
             history = history.filter(item => item.title !== title && item.url !== url);
-            
+
             history.unshift({
                 title: title,
                 desc: '搜尋紀錄：' + url,
@@ -2575,55 +3940,29 @@
                 const lastItem = history[0];
                 execSearchCmd(lastItem.url, lastItem.iosUrl, lastItem.title, lastItem.icon, lastItem.color);
             } else {
-                alert('目前還沒有任何歷史紀錄喔！');
+                searchInput.value = '';
+                searchInput.placeholder = '目前還沒有任何歷史紀錄喔！';
+                setTimeout(() => {
+                    searchInput.placeholder = '輸入名稱、網址關鍵字或 @r 快捷重複上一次選擇';
+                }, 2000);
             }
         }
 
+        // 同步將所有分類九宮格項目註冊進智慧搜尋資料庫
         function initSearchDatabase() {
             allSearchItems = [];
-            const menuElements = document.querySelectorAll('.dropdown-content a, .dropdown-content button');
-            
-            menuElements.forEach(el => {
-                const title = el.innerText.trim(); 
-                const iconEl = el.querySelector('i');
-                const iconClass = iconEl ? iconEl.className : 'fas fa-link'; 
-                const color = iconEl ? iconEl.style.color || 'white' : 'white'; 
-                
-                let webUrl = '';
-                let iosUrl = '';
-
-                if (el.tagName.toLowerCase() === 'a') {
-                    webUrl = el.getAttribute('href');
-                } else if (el.tagName.toLowerCase() === 'button') {
-                    const onclickAttr = el.getAttribute('onclick') || '';
-                    const match = onclickAttr.match(/smartRedirect\(['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\)/);
-                    if (match) {
-                        webUrl = match[1];
-                        iosUrl = match[2];
-                    } else {
-                        const cmdMatch = onclickAttr.match(/execSearchCmd\(['"]([^'"]+)['"](?:,\s*['"]([^'"]+)['"])?(?:,\s*['"]([^'"]+)['"])?\)/);
-                        if (cmdMatch) {
-                            webUrl = cmdMatch[1];
-                            if (cmdMatch[2]) iosUrl = cmdMatch[2];
-                        } else {
-                            const scrollMatch = onclickAttr.match(/scrollToCard\(['"]([^'"]+)['"]\)/);
-                            if (scrollMatch) {
-                                webUrl = `javascript:scrollToCard('${scrollMatch[1]}')`;
-                            }
-                        }
-                    }
-                }
-
-                if (webUrl) {
+            const categories = getAppCategories();
+            categories.forEach(cat => {
+                (cat.items || []).forEach(item => {
                     allSearchItems.push({
-                        title: title,
-                        desc: webUrl.startsWith('javascript:') ? '定位至頁面圖卡' : webUrl,
-                        url: webUrl,
-                        iosUrl: iosUrl,
-                        icon: iconClass,
-                        color: color
+                        title: `${item.name} (${cat.title})`,
+                        desc: item.url.startsWith('javascript:') ? '執行功能 / 定位圖卡' : item.url,
+                        url: item.url,
+                        iosUrl: item.iosUrl || '',
+                        icon: item.icon || 'fas fa-link',
+                        color: item.color || '#00d2ff'
                     });
-                }
+                });
             });
         }
 
@@ -2638,9 +3977,7 @@
         });
 
         function showSearchDropdown() {
-            if (preventAutoDropdown) {
-                return;
-            }
+            if (preventAutoDropdown) return;
             searchDropdown.classList.add('active');
             filterSearchDropdown();
         }
@@ -2652,7 +3989,7 @@
         function filterSearchDropdown() {
             const query = searchInput.value.trim().toLowerCase();
             const history = getSearchHistory();
-            
+
             if (query === '@r') {
                 if (history.length > 0) {
                     const last = history[0];
@@ -2689,20 +4026,20 @@
             for (const item of allItems) {
                 const nameMatch = item.title.toLowerCase().includes(query);
                 const urlMatch = item.url.toLowerCase().includes(query);
-                
+
                 if ((nameMatch || urlMatch) && !seenUrls.has(item.url)) {
                     seenUrls.add(item.url);
                     filtered.push(item);
                 }
             }
 
-            currentSearchIndex = 0; 
+            currentSearchIndex = 0;
             renderDropdownItems(filtered);
         }
 
         function renderDropdownItems(items) {
             searchDropdown.innerHTML = '';
-            
+
             if (items.length === 0) {
                 searchDropdown.classList.remove('active');
                 return;
@@ -2712,11 +4049,11 @@
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'search-item';
                 if (index === currentSearchIndex) itemDiv.classList.add('selected');
-                
+
                 itemDiv.onclick = () => {
                     if (item.url === '#') return;
                     if (item.url.startsWith('javascript:')) {
-                        eval(item.url.replace('javascript:', ''));
+                        executeAppActionUrl(item.url);
                         hideSearchDropdown();
                         return;
                     }
@@ -2726,16 +4063,16 @@
                 itemDiv.innerHTML = `
                     <i class="${item.icon}" style="color: ${item.color};"></i>
                     <div class="search-item-info">
-                        <span class="search-item-title">${item.title}</span>
-                        <span class="search-item-desc" style="color: rgba(0, 210, 255, 0.6);">${item.desc}</span>
+                        <span class="search-item-title">${escapeHtmlText(item.title)}</span>
+                        <span class="search-item-desc" style="color: rgba(0, 210, 255, 0.6);">${escapeHtmlText(item.desc)}</span>
                     </div>
                 `;
-                
+
                 searchDropdown.appendChild(itemDiv);
             });
 
             searchDropdown.classList.add('active');
-            
+
             const selectedItem = searchDropdown.querySelector('.search-item.selected');
             if (selectedItem) selectedItem.scrollIntoView({ block: 'nearest' });
         }
@@ -2825,25 +4162,9 @@
             }
         }
 
-        // DOM 載入完成立即初始化所有元件，不需等待外部資源
-        document.addEventListener('DOMContentLoaded', function() {
-            initSearchDatabase();
-            initQuickNote();
-            updateIosConvUnits();
-            initCalendars();
-            init2048Game();
-            setup2048Controls();
-            checkAndShowStartupAlert();
-
-            // 延遲 3 秒後載入雷達圖 iframe
-            setTimeout(() => {
-                const radarIframe = document.getElementById('radar-iframe');
-                if (radarIframe && radarIframe.dataset.src) {
-                    radarIframe.src = radarIframe.dataset.src;
-                }
-            }, 3000);
-        });
-
+        // =========================================================
+        // 跨平台裝置智慧跳轉 (iOS App Scheme 優先，失敗自動回退網頁)
+        // =========================================================
         function smartRedirect(webUrl, iosUrl) {
             const userAgent = navigator.userAgent || navigator.vendor || window.opera;
             const isAppleDevice = /iPad|iPhone|iPod/.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2860,12 +4181,40 @@
             }
         }
 
+        // =========================================================
+        // 數位時鐘與日期更新
+        // =========================================================
         function updateTime() {
             const now = new Date();
             document.getElementById('digital-clock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
             document.getElementById('date-display').textContent = now.toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
         }
-        setInterval(updateTime, 1000); updateTime();
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // =========================================================
+        // DOM 載入完成立即初始化所有模組
+        // =========================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAppLauncherCards();
+            initSearchDatabase();
+            initSchedule();
+            initQuickNote();
+            updateIosConvUnits();
+            initCalendars();
+            init2048Game();
+            setup2048Controls();
+            updateSpeedTestOnlineState();
+            checkAndShowStartupAlert();
+
+            // 延遲 3 秒後載入氣象雷達回波圖 iframe，確保主介面優先流暢渲染
+            setTimeout(() => {
+                const radarIframe = document.getElementById('radar-iframe');
+                if (radarIframe && radarIframe.dataset.src) {
+                    radarIframe.src = radarIframe.dataset.src;
+                }
+            }, 3000);
+        });
     </script>
 </body>
 </html>
